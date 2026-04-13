@@ -387,21 +387,30 @@
     .proj-thumb-icon {
       font-size: 3rem;
       z-index: 1;
+      transition: var(--transition);
     }
 
     .proj-thumb-overlay {
       position: absolute;
       inset: 0;
       opacity: 0;
-      background: rgba(0, 212, 255, 0.06);
+      background: rgba(5, 8, 16, 0.6);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       transition: var(--transition);
+      z-index: 2;
     }
 
     .proj-card:hover .proj-thumb-overlay {
       opacity: 1;
+    }
+
+    .proj-card:hover .proj-thumb-icon {
+      transform: translateY(-20px);
+      opacity: 0;
+      filter: blur(10px);
     }
 
     .proj-open {
