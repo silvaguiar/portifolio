@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LP Intelligence — Portfólio de BI, Automações e Mini ERP</title>
+  <meta name="description"
+    content="Portfólio da LP Intelligence. Soluções de Business Intelligence, Automações e Mini ERP para empresas que querem crescer com dados." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ====== RESET & TOKENS ====== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0b0d11;
+      --bg2: #111318;
+      --card: #161820;
+      --card2: #1c1f28;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-h: rgba(255, 255, 255, 0.14);
+      --cyan: #00d4ff;
+      --cyan-dim: rgba(0, 212, 255, 0.08);
+      --green: #10b981;
+      --purple: #8b5cf6;
+      --yellow: #f59e0b;
+      --orange: #f97316;
+      --pink: #ec4899;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --dim: #94a3b8;
+      --r: 14px;
+      --transition: all 0.28s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 212, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    /* ====== NAV ====== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(11, 13, 17, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-brand .lp {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: -1px;
+    }
+
+    .nav-brand .intel {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      background: var(--cyan);
+      color: #000 !important;
+      font-weight: 700 !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.82rem !important;
+      transition: var(--transition) !important;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.35);
+    }
+
+    /* ====== HERO ====== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 7rem 2.5rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      color: var(--cyan);
+      padding: 0.3rem 0.9rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.7s ease backwards;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.7s ease 0.1s backwards;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--cyan);
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--dim);
+      max-width: 520px;
+      line-height: 1.75;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.7s ease 0.2s backwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s ease 0.3s backwards;
+    }
+
+    .btn-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--cyan);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-solid:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0, 212, 255, 0.35);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      color: var(--dim);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-h);
+      color: var(--text);
+    }
+
+    .hero-badge-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      animation: fadeLeft 0.8s ease 0.4s backwards;
+    }
+
+    .tech-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .tech-badge:hover {
+      border-color: var(--border-h);
+      transform: translateX(-4px);
+    }
+
+    .tech-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tech-badge span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--dim);
+    }
+
+    /* ====== SECTION COMMONS ====== */
+    .section {
+      padding: 5rem 2.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ====== SKILLS ====== */
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2rem;
+    }
+
+    .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--dim);
+      transition: var(--transition);
+    }
+
+    .skill-pill:hover {
+      border-color: var(--border-h);
+      color: var(--text);
+    }
+
+    /* ====== PROJECTS — BI ====== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    .proj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .proj-card:hover {
+      border-color: var(--border-h);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .proj-thumb {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .proj-thumb-icon {
+      font-size: 3rem;
+      z-index: 1;
+    }
+
+    .proj-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: rgba(0, 212, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .proj-card:hover .proj-thumb-overlay {
+      opacity: 1;
+    }
+
+    .proj-open {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.5rem 1.2rem;
+      transform: translateY(8px);
+      transition: var(--transition);
+    }
+
+    .proj-card:hover .proj-open {
+      transform: translateY(0);
+    }
+
+    .proj-body {
+      padding: 1.25rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .proj-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .proj-body h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .proj-body p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .proj-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.9rem;
+    }
+
+    .proj-chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ====== FEATURED PROJECT (large card) ====== */
+    .proj-featured {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      transition: var(--transition);
+      margin-bottom: 1rem;
+    }
+
+    .proj-featured:hover {
+      border-color: var(--border-h);
+      box-shadow: 0 12px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .proj-featured-thumb {
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .proj-featured-body {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .proj-featured-body h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .proj-featured-body p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .proj-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+      transition: var(--transition);
+    }
+
+    .proj-link:hover {
+      gap: 0.7rem;
+    }
+
+    .proj-link svg {
+      transition: var(--transition);
+    }
+
+    /* ====== AUTOMATIONS ====== */
+    .auto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+    }
+
+    .auto-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .auto-item:hover {
+      border-color: var(--border-h);
+      transform: translateX(4px);
+    }
+
+    .auto-item-icon {
+      font-size: 1.6rem;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .auto-item-body {
+      flex: 1;
+    }
+
+    .auto-item-body h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .auto-item-body p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .auto-item-arrow {
+      color: var(--muted);
+      transition: var(--transition);
+    }
+
+    .auto-item:hover .auto-item-arrow {
+      color: var(--cyan);
+      transform: translateX(4px);
+    }
+
+    .auto-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    /* ====== CONTACT ====== */
+    .contact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin-top: 2.5rem;
+    }
+
+    .contact-info h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.3px;
+    }
+
+    .contact-info p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--dim);
+      transition: var(--transition);
+    }
+
+    .contact-link:hover {
+      color: var(--text);
+    }
+
+    .contact-link .cl-icon {
+      font-size: 1rem;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .fld {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .fld label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .fld input,
+    .fld textarea,
+    .fld select {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .fld input:focus,
+    .fld textarea:focus,
+    .fld select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+    }
+
+    .fld textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    /* ====== FOOTER ====== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    footer p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ====== DIVIDER ====== */
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ====== ANIMATIONS ====== */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeLeft {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 1024px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .proj-featured {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-badge-stack {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .tech-badge {
+        padding: 0.5rem 0.75rem;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-card {
+        grid-template-columns: 1fr;
+        padding: 2rem;
+      }
+
+      nav .nav-links {
+        display: none;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ====== NAV ====== -->
+  <nav>
+    <div class="nav-brand">
+      <span class="lp">LP</span>
+      <span class="intel">Intelligence</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#bi">Dashboards BI</a></li>
+      <li><a href="#automacoes">Automações</a></li>
+      <li><a href="#contato" class="nav-cta">Fale Comigo</a></li>
+    </ul>
+  </nav>
+
+  <!-- ====== HERO ====== -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">✦ Disponível para projetos</div>
+        <h1>BI, Automações<br>& <em>Mini ERP</em></h1>
+        <p class="hero-desc">
+          Transformo dados em decisões. Construo dashboards interativos, automatizo processos repetitivos e desenvolvo
+          sistemas de gestão sob medida para sua empresa.
+        </p>
+        <div class="hero-actions">
+          <a href="#bi" class="btn-solid">
+            Ver Projetos
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+          <a href="#contato" class="btn-ghost">Fale Comigo</a>
+        </div>
+      </div>
+      <div class="hero-badge-stack">
+        <div class="tech-badge">
+          <div class="dot" style="background:#00d4ff"></div><span>Business Intelligence</span>
+        </div>
+        <div class="tech-badge">
+          <div class="dot" style="background:#8b5cf6"></div><span>Automações RPA</span>
+        </div>
+        <div class="tech-badge">
+          <div class="dot" style="background:#10b981"></div><span>Mini ERP + Sistema Web</span>
+        </div>
+        <div class="tech-badge">
+          <div class="dot" style="background:#f59e0b"></div><span>Integração SEFAZ</span>
+        </div>
+        <div class="tech-badge">
+          <div class="dot" style="background:#f97316"></div><span>Dashboards Interativos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- ====== SOBRE ====== -->
+  <section class="section" id="sobre">
+    <div class="reveal">
+      <div class="section-label">Sobre</div>
+      <h2 class="section-title">Dados que geram<br>crescimento real</h2>
+      <p class="section-sub">
+        Especialista em Business Intelligence, automação de processos e desenvolvimento de sistemas customizados.
+        Atendo empresas que querem visibilidade sobre seus números e eficiência nas operações — sem depender de soluções
+        genéricas e caras.
+      </p>
+    </div>
+    <div class="skills-grid reveal" style="transition-delay:0.15s">
+      <span class="skill-pill">📊 Power BI</span>
+      <span class="skill-pill">📈 Chart.js</span>
+      <span class="skill-pill">🤖 Python RPA</span>
+      <span class="skill-pill">🌐 JavaScript</span>
+      <span class="skill-pill">🗄️ SQL / MySQL</span>
+      <span class="skill-pill">🧾 NF-e / MDF-e</span>
+      <span class="skill-pill">⚙️ Node.js</span>
+      <span class="skill-pill">📧 Automação E-mail</span>
+      <span class="skill-pill">💬 WhatsApp API</span>
+      <span class="skill-pill">📦 ERP Customizado</span>
+      <span class="skill-pill">🔗 Integrações API</span>
+      <span class="skill-pill">📁 Google Sheets / Excel</span>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ====== DASHBOARDS BI ====== -->
+  <section class="section" id="bi">
+    <div class="reveal">
+      <div class="section-label">Portfólio — BI</div>
+      <h2 class="section-title">Dashboards Interativos</h2>
+      <p class="section-sub">Demonstrações ao vivo com dados simulados. Clique em qualquer card para explorar o
+        dashboard.</p>
+    </div>
+
+    <!-- Featured: MDF-e -->
+    <a href="pages/automacao-mdfe.html" class="proj-featured reveal" style="transition-delay:0.1s">
+      <div class="proj-featured-thumb" style="background:linear-gradient(135deg,#080f1e,#111d35)">
+        <div style="text-align:center">
+          <div style="font-size:3.5rem;margin-bottom:1rem">🚛</div>
+          <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap">
+            <span
+              style="background:rgba(16,185,129,0.15);color:#10b981;font-size:0.72rem;font-weight:700;padding:0.25rem 0.75rem;border-radius:100px;border:1px solid rgba(16,185,129,0.3)">✓
+              Sistema Real</span>
+            <span
+              style="background:rgba(139,92,246,0.15);color:#8b5cf6;font-size:0.72rem;font-weight:700;padding:0.25rem 0.75rem;border-radius:100px;border:1px solid rgba(139,92,246,0.3)">Desenvolvido
+              pela LP</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-featured-body">
+        <div>
+          <div class="proj-tag" style="color:#8b5cf6">⭐ Destaque — Sistema Real</div>
+          <h3>Sistema de Emissão MDF-e</h3>
+          <p>Sistema web completo desenvolvido para uma transportadora — integrado à SEFAZ para emissão, autorização,
+            encerramento e cancelamento de manifestos. Inclui cadastro de motoristas, veículos e dashboard em tempo
+            real.</p>
+        </div>
+        <div class="proj-chips">
+          <span class="proj-chip">SEFAZ API</span>
+          <span class="proj-chip">Node.js</span>
+          <span class="proj-chip">JavaScript</span>
+          <span class="proj-chip">Manifesto Eletrônico</span>
+        </div>
+        <div class="proj-link">
+          Ver Demonstração
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </div>
+      </div>
+    </a>
+
+    <!-- Grid de projetos BI -->
+    <div class="projects-grid">
+
+      <a href="pages/bi-fluxo-caixa.html" class="proj-card reveal">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#0a2040)">
+          <div class="proj-thumb-icon">💰</div>
+          <div class="proj-thumb-overlay"><span class="proj-open">Abrir Dashboard →</span></div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-tag" style="color:#00d4ff">Financeiro</div>
+          <h3>Fluxo de Caixa</h3>
+          <p>Entradas, saídas, saldo acumulado, categorias de despesa e resultado mensal com filtros por período.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">5 gráficos</span><span class="proj-chip">Waterfall</span><span
+              class="proj-chip">KPIs</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/bi-vendas.html" class="proj-card reveal" style="transition-delay:0.08s">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#0a2818)">
+          <div class="proj-thumb-icon">📈</div>
+          <div class="proj-thumb-overlay"><span class="proj-open">Abrir Dashboard →</span></div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-tag" style="color:#10b981">Comercial</div>
+          <h3>Dashboard de Vendas</h3>
+          <p>Faturamento, meta vs realizado, ranking de vendedores, análise por produto e comparativo anual.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">7 gráficos</span><span class="proj-chip">Metas</span><span
+              class="proj-chip">Ranking</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/bi-dre.html" class="proj-card reveal" style="transition-delay:0.16s">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#180d2e)">
+          <div class="proj-thumb-icon">📉</div>
+          <div class="proj-thumb-overlay"><span class="proj-open">Abrir Dashboard →</span></div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-tag" style="color:#8b5cf6">Contábil</div>
+          <h3>DRE — Demonstrativo</h3>
+          <p>DRE completo linha a linha, gráfico cascata, evolução de margens e comparativo mensal.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">DRE completo</span><span class="proj-chip">Waterfall</span><span
+              class="proj-chip">Margens</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/bi-estoque.html" class="proj-card reveal">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#1a1e0a)">
+          <div class="proj-thumb-icon">📦</div>
+          <div class="proj-thumb-overlay"><span class="proj-open">Abrir Dashboard →</span></div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-tag" style="color:#f59e0b">Operacional</div>
+          <h3>Gestão de Estoque</h3>
+          <p>Curva ABC, giro de estoque, alertas de ruptura, itens críticos e valor por categoria.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">Curva ABC</span><span class="proj-chip">Ruptura</span><span
+              class="proj-chip">Giro</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/bi-clientes.html" class="proj-card reveal" style="transition-delay:0.08s">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#1e0f14)">
+          <div class="proj-thumb-icon">👥</div>
+          <div class="proj-thumb-overlay"><span class="proj-open">Abrir Dashboard →</span></div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-tag" style="color:#f97316">CRM / Clientes</div>
+          <h3>Análise de Clientes</h3>
+          <p>Segmentação RFM, LTV, churn rate, NPS, top clientes e aquisição mensal.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">RFM</span><span class="proj-chip">LTV</span><span
+              class="proj-chip">Churn</span><span class="proj-chip">NPS</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/bi-rh.html" class="proj-card reveal" style="transition-delay:0.16s">
+        <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#1e0e1a)">
+          <div class="proj-thumb-icon">🧑‍💼</div>
+          <div class="proj-thumb-overlay"><span class="proj-open">Abrir Dashboard →</span></div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-tag" style="color:#ec4899">Recursos Humanos</div>
+          <h3>BI de RH</h3>
+          <p>Headcount, evolução da folha, turnover, absenteísmo, faixas salariais e perfil demográfico.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">Folha</span><span class="proj-chip">Turnover</span><span
+              class="proj-chip">Demográfico</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/bi-producao.html" class="proj-card reveal" style="grid-column:1/-1">
+        <div style="display:grid;grid-template-columns:auto 1fr">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#0d1526,#0e1a0a);width:200px;height:100%">
+            <div class="proj-thumb-icon">👗</div>
+            <div class="proj-thumb-overlay"><span class="proj-open">Abrir →</span></div>
+          </div>
+          <div class="proj-body" style="flex-direction:row;align-items:center;gap:2rem;flex-wrap:wrap">
+            <div style="flex:1;min-width:180px">
+              <div class="proj-tag" style="color:#a78bfa">Indústria — Novidade</div>
+              <h3 style="font-size:1.1rem">BI de Produção — Confecção de Vestuário</h3>
+              <p>Eficiência de linha, peças produzidas vs meta, defeitos por tipo, curva de produção diária, custo por
+                peça, performance de operadoras e ordens de produção.</p>
+            </div>
+            <div class="proj-chips" style="flex-direction:column;align-self:center">
+              <span class="proj-chip">8 gráficos</span>
+              <span class="proj-chip">Ordens de Produção</span>
+              <span class="proj-chip">CQ / Eficiência</span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ====== AUTOMAÇÕES ====== -->
+  <section class="section" id="automacoes">
+    <div class="reveal">
+      <div class="section-label">Portfólio — Automações</div>
+      <h2 class="section-title">Processos Automatizados</h2>
+      <p class="section-sub">Demonstrações interativas de robôs e integrações que eliminam trabalho manual.</p>
+    </div>
+
+    <div class="auto-list">
+
+      <a href="pages/automacao-mdfe.html" class="auto-item reveal"
+        style="border-color:rgba(139,92,246,0.25);background:linear-gradient(90deg,rgba(139,92,246,0.05),transparent)">
+        <div class="auto-item-icon" style="background:rgba(139,92,246,0.12)">🚛</div>
+        <div class="auto-item-body">
+          <h4>Sistema MDF-e — Manifesto Eletrônico <span class="auto-tag"
+              style="background:rgba(139,92,246,0.15);color:#8b5cf6;border:1px solid rgba(139,92,246,0.3);margin-left:0.5rem">Sistema
+              Real</span></h4>
+          <p>Sistema web completo para emissão de manifestos de documentos fiscais, integrado à SEFAZ. Desenvolvido e
+            entregue para uma transportadora real.</p>
+        </div>
+        <svg class="auto-item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+
+      <a href="pages/automacao-extrato.html" class="auto-item reveal">
+        <div class="auto-item-icon" style="background:rgba(0,212,255,0.1)">🤖</div>
+        <div class="auto-item-body">
+          <h4>Extrato Bancário Automático</h4>
+          <p>Robô que acessa o internet banking, baixa o extrato, categoriza as transações com IA e exporta para Excel
+            ou ERP automaticamente.</p>
+        </div>
+        <svg class="auto-item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+
+      <a href="pages/automacao-nfe.html" class="auto-item reveal">
+        <div class="auto-item-icon" style="background:rgba(16,185,129,0.1)">🧾</div>
+        <div class="auto-item-body">
+          <h4>Emissão em Lote de NF-e</h4>
+          <p>Automação que busca pedidos aprovados no ERP, valida os dados fiscais e emite as notas em lote na SEFAZ —
+            enviando o XML ao cliente automaticamente.</p>
+        </div>
+        <svg class="auto-item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+
+      <a href="pages/automacao-relatorio.html" class="auto-item reveal">
+        <div class="auto-item-icon" style="background:rgba(139,92,246,0.1)">📧</div>
+        <div class="auto-item-body">
+          <h4>Envio Automático de Relatórios</h4>
+          <p>Sistema que gera e dispara relatórios gerenciais por e-mail e WhatsApp no horário configurado — sem nenhuma
+            ação manual.</p>
+        </div>
+        <svg class="auto-item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ====== CONTATO ====== -->
+  <section class="section" id="contato">
+    <div class="reveal">
+      <div class="section-label">Contato</div>
+      <h2 class="section-title">Vamos construir<br>algo juntos</h2>
+    </div>
+    <div class="contact-card reveal">
+      <div class="contact-info">
+        <h3>A primeira reunião<br>é gratuita. 👋</h3>
+        <p>Conte qual é seu desafio, quero entender seu negócio antes de propor qualquer solução</p>
+        <div class="contact-links">
+          <div class="contact-link"><span class="cl-icon">📧</span> silvio.lobo21@gmail.com</div>
+          <div class="contact-link"><span class="cl-icon">📱</span> (71) 98419-4798</div>
+          <div class="contact-link"><span class="cl-icon">💼</span> LinkedIn: /in/lp-intelligence</div>
+          <div class="contact-link"><span class="cl-icon">📍</span> Atendimento remoto em todo o Brasil</div>
+        </div>
+      </div>
+      <form class="contact-form" onsubmit="handleForm(event)">
+        <div class="form-row">
+          <div class="fld"><label>Nome</label><input type="text" placeholder="Seu nome" /></div>
+          <div class="fld"><label>Empresa</label><input type="text" placeholder="Empresa" /></div>
+        </div>
+        <div class="fld"><label>E-mail</label><input type="email" placeholder="seu@email.com" /></div>
+        <div class="fld">
+          <label>Interesse</label>
+          <select>
+            <option value="">Selecione...</option>
+            <option>Business Intelligence</option>
+            <option>Automações</option>
+            <option>Mini ERP / Sistema Web</option>
+            <option>Tudo isso!</option>
+          </select>
+        </div>
+        <div class="fld"><label>Mensagem</label><textarea
+            placeholder="Descreva seu desafio ou necessidade..."></textarea></div>
+        <button type="submit" class="btn-solid" style="width:100%;justify-content:center" id="submitBtn">
+          Enviar Mensagem
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====== FOOTER ====== -->
+  <footer>
+    <div class="footer-brand">
+      <span style="font-size:1.1rem;font-weight:900;color:var(--cyan)">LP</span>
+      <span
+        style="font-size:0.72rem;font-weight:600;color:var(--muted);letter-spacing:2px;text-transform:uppercase">Intelligence</span>
+    </div>
+    <p>© 2025 LP Intelligence — Transformando dados em decisões.</p>
+    <div style="display:flex;gap:1.5rem">
+      <a href="#bi" style="font-size:0.82rem;color:var(--muted);transition:color 0.2s"
+        onmouseover="this.style.color='#e2e8f0'" onmouseout="this.style.color='#64748b'">BI</a>
+      <a href="#automacoes" style="font-size:0.82rem;color:var(--muted);transition:color 0.2s"
+        onmouseover="this.style.color='#e2e8f0'" onmouseout="this.style.color='#64748b'">Automações</a>
+      <a href="#contato" style="font-size:0.82rem;color:var(--muted);transition:color 0.2s"
+        onmouseover="this.style.color='#e2e8f0'" onmouseout="this.style.color='#64748b'">Contato</a>
+    </div>
+  </footer>
+
+  <script>
+    // Reveal on scroll
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Nav scroll
+    window.addEventListener('scroll', () => {
+      document.querySelector('nav').style.boxShadow = window.scrollY > 50 ? '0 2px 30px rgba(0,0,0,0.5)' : 'none';
+    });
+
+    // Form
+    function handleForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '✓ Mensagem enviada!';
+      btn.style.background = '#10b981';
+      setTimeout(() => {
+        btn.innerHTML = 'Enviar Mensagem →';
+        btn.style.background = '';
+        e.target.reset();
+      }, 3000);
+    }
+
+    // Smooth anchor
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
+</body>
+
+</html>

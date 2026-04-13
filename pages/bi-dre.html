@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRE — LP Intelligence BI</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .dre-table { width:100%; border-collapse:collapse; }
+    .dre-table td { padding:0.65rem 1.25rem; font-size:0.875rem; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .dre-table tr:hover { background:rgba(0,212,255,0.03); }
+    .dre-row-header td { background:rgba(0,212,255,0.06); font-weight:700; color:#e2e8f0; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; }
+    .dre-row-total td { background:rgba(0,212,255,0.08); font-weight:800; color:#e2e8f0; border-top:2px solid rgba(0,212,255,0.2); }
+    .dre-row-subtotal td { font-weight:700; color:#e2e8f0; }
+    .dre-label { color:#94a3b8; padding-left:2rem !important; }
+    .dre-label-sub { color:#64748b; padding-left:3rem !important; font-size:0.82rem; }
+    .pos { color:#10b981; }
+    .neg { color:#ef4444; }
+    .neutral { color:#e2e8f0; }
+    .dre-pct { color:#64748b; font-size:0.75rem; }
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html" class="active"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>📉 DRE — Demonstrativo de Resultado</h2>
+        <p>Distribuidora Alpha Ltda — Dados simulados</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select"><option>Dez/2025</option><option>Nov/2025</option><option>Out/2025</option></select>
+        <select class="filter-select"><option>Acumulado Ano</option><option>Mês Atual</option></select>
+        <div class="status-badge"><div class="status-dot"></div> Atualizado hoje</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="kpi-grid kpi-grid-4">
+        <div class="kpi-card cyan"><div class="kpi-header"><div class="kpi-icon cyan">💰</div><div class="kpi-trend up">↑ 22%</div></div><div class="kpi-value">R$ 2,84M</div><div class="kpi-label">Receita Bruta</div><div class="kpi-sub">Acumulado 2025</div></div>
+        <div class="kpi-card green"><div class="kpi-header"><div class="kpi-icon green">📊</div><div class="kpi-trend up">↑ 4pp</div></div><div class="kpi-value">38,2%</div><div class="kpi-label">Margem Bruta</div><div class="kpi-sub">vs 34,1% em 2024</div></div>
+        <div class="kpi-card yellow"><div class="kpi-header"><div class="kpi-icon yellow">⚡</div><div class="kpi-trend up">↑ 2pp</div></div><div class="kpi-value">18,4%</div><div class="kpi-label">EBITDA (%)</div><div class="kpi-sub">R$ 522.560 absoluto</div></div>
+        <div class="kpi-card purple"><div class="kpi-header"><div class="kpi-icon purple">🏆</div><div class="kpi-trend up">↑ 18%</div></div><div class="kpi-value">12,6%</div><div class="kpi-label">Lucro Líquido (%)</div><div class="kpi-sub">R$ 357.840 absoluto</div></div>
+      </div>
+
+      <!-- Waterfall + Margens -->
+      <div class="chart-row chart-row-71">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Cascata de Resultado (Waterfall)</div><div class="chart-subtitle">Receita → descontos → custos → lucro</div></div></div>
+          <div class="chart-area"><canvas id="waterfallChart" height="280"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Evolução de Margens</div><div class="chart-subtitle">Margem bruta, EBITDA e Lucro Líquido %</div></div></div>
+          <div class="chart-area"><canvas id="margensChart" height="280"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Comparativo mensal + Composição custos -->
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Comparativo Mensal</div><div class="chart-subtitle">Receita Bruta vs Lucro Líquido — R$ mil</div></div></div>
+          <div class="chart-area"><canvas id="compMensal" height="240"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Composição dos Custos e Despesas</div><div class="chart-subtitle">Distribuição percentual sobre receita</div></div></div>
+          <div class="chart-area"><canvas id="custosChart" height="240"></canvas></div>
+        </div>
+      </div>
+
+      <!-- DRE TABELA -->
+      <div class="chart-card" style="padding:0;overflow:hidden;margin-bottom:1.25rem">
+        <div class="table-header"><h3>📋 DRE Completo — Acumulado 2025</h3>
+          <div style="display:flex;gap:0.5rem;font-size:0.75rem;color:#64748b">
+            <span>Valores em R$</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="dre-table">
+            <thead><tr class="dre-row-header"><td>Descrição</td><td style="text-align:right">Jan–Jun</td><td style="text-align:right">Jul–Dez</td><td style="text-align:right">Acumulado</td><td style="text-align:right">A.V. %</td><td style="text-align:right">vs 2024</td></tr></thead>
+            <tbody>
+              <tr class="dre-row-subtotal"><td>RECEITA BRUTA DE VENDAS</td><td class="neutral" style="text-align:right">1.356.000</td><td class="neutral" style="text-align:right">1.484.000</td><td class="neutral" style="text-align:right">2.840.000</td><td class="dre-pct" style="text-align:right">100%</td><td class="pos" style="text-align:right">+22%</td></tr>
+              <tr><td class="dre-label">(-) Devoluções e Cancelamentos</td><td class="neg" style="text-align:right">(28.400)</td><td class="neg" style="text-align:right">(31.200)</td><td class="neg" style="text-align:right">(59.600)</td><td class="dre-pct" style="text-align:right">-2,1%</td><td class="neg" style="text-align:right">+8%</td></tr>
+              <tr><td class="dre-label">(-) Descontos Comerciais</td><td class="neg" style="text-align:right">(42.500)</td><td class="neg" style="text-align:right">(46.800)</td><td class="neg" style="text-align:right">(89.300)</td><td class="dre-pct" style="text-align:right">-3,1%</td><td class="neg" style="text-align:right">+5%</td></tr>
+              <tr class="dre-row-subtotal"><td>= RECEITA LÍQUIDA</td><td style="text-align:right">1.285.100</td><td style="text-align:right">1.406.000</td><td style="text-align:right">2.691.100</td><td class="dre-pct" style="text-align:right">94,8%</td><td class="pos" style="text-align:right">+22%</td></tr>
+              <tr><td class="dre-label">(-) Custo das Mercadorias (CMV)</td><td class="neg" style="text-align:right">(792.000)</td><td class="neg" style="text-align:right">(866.000)</td><td class="neg" style="text-align:right">(1.658.000)</td><td class="dre-pct" style="text-align:right">-58,4%</td><td class="neg" style="text-align:right">+18%</td></tr>
+              <tr class="dre-row-total"><td>= LUCRO BRUTO</td><td class="pos" style="text-align:right">493.100</td><td class="pos" style="text-align:right">540.000</td><td class="pos" style="text-align:right">1.033.100</td><td class="pos" style="text-align:right">38,2%</td><td class="pos" style="text-align:right">+34%</td></tr>
+              <tr class="dre-row-header"><td colspan="6">DESPESAS OPERACIONAIS</td></tr>
+              <tr><td class="dre-label">(-) Despesas com Vendas</td><td class="neg" style="text-align:right">(168.000)</td><td class="neg" style="text-align:right">(185.000)</td><td class="neg" style="text-align:right">(353.000)</td><td class="dre-pct" style="text-align:right">-12,4%</td><td class="neg" style="text-align:right">+12%</td></tr>
+              <tr><td class="dre-label-sub">Comissões de Vendedores</td><td class="neg" style="text-align:right">(85.200)</td><td class="neg" style="text-align:right">(94.400)</td><td class="neg" style="text-align:right">(179.600)</td><td class="dre-pct" style="text-align:right">-6,3%</td><td class="neg" style="text-align:right">+14%</td></tr>
+              <tr><td class="dre-label-sub">Marketing e Publicidade</td><td class="neg" style="text-align:right">(48.000)</td><td class="neg" style="text-align:right">(54.000)</td><td class="neg" style="text-align:right">(102.000)</td><td class="dre-pct" style="text-align:right">-3,6%</td><td class="neg" style="text-align:right">+10%</td></tr>
+              <tr><td class="dre-label-sub">Fretes e Logística</td><td class="neg" style="text-align:right">(34.800)</td><td class="neg" style="text-align:right">(36.600)</td><td class="neg" style="text-align:right">(71.400)</td><td class="dre-pct" style="text-align:right">-2,5%</td><td class="neg" style="text-align:right">+8%</td></tr>
+              <tr><td class="dre-label">(-) Despesas Administrativas</td><td class="neg" style="text-align:right">(78.400)</td><td class="neg" style="text-align:right">(79.140)</td><td class="neg" style="text-align:right">(157.540)</td><td class="dre-pct" style="text-align:right">-5,5%</td><td class="neg" style="text-align:right">+5%</td></tr>
+              <tr class="dre-row-total"><td>= EBITDA</td><td class="pos" style="text-align:right">246.700</td><td class="pos" style="text-align:right">275.860</td><td class="pos" style="text-align:right">522.560</td><td class="pos" style="text-align:right">18,4%</td><td class="pos" style="text-align:right">+28%</td></tr>
+              <tr><td class="dre-label">(-) Depreciação e Amortização</td><td class="neg" style="text-align:right">(24.000)</td><td class="neg" style="text-align:right">(24.000)</td><td class="neg" style="text-align:right">(48.000)</td><td class="dre-pct" style="text-align:right">-1,7%</td><td class="neg" style="text-align:right">0%</td></tr>
+              <tr class="dre-row-subtotal"><td>= EBIT (Lucro Operacional)</td><td style="text-align:right">222.700</td><td style="text-align:right">251.860</td><td style="text-align:right">474.560</td><td class="dre-pct" style="text-align:right">16,7%</td><td class="pos" style="text-align:right">+29%</td></tr>
+              <tr><td class="dre-label">(-) Resultado Financeiro Líquido</td><td class="neg" style="text-align:right">(62.000)</td><td class="neg" style="text-align:right">(54.720)</td><td class="neg" style="text-align:right">(116.720)</td><td class="dre-pct" style="text-align:right">-4,1%</td><td class="neg" style="text-align:right">-8%</td></tr>
+              <tr class="dre-row-subtotal"><td>= EBT (Resultado Antes IR)</td><td style="text-align:right">160.700</td><td style="text-align:right">197.140</td><td style="text-align:right">357.840</td><td class="dre-pct" style="text-align:right">12,6%</td><td class="pos" style="text-align:right">+38%</td></tr>
+              <tr><td class="dre-label">(-) IRPJ e CSLL</td><td class="neg" style="text-align:right">(37.600)</td><td class="neg" style="text-align:right">(46.200)</td><td class="neg" style="text-align:right">(83.800)</td><td class="dre-pct" style="text-align:right">-2,9%</td><td class="neg" style="text-align:right">+22%</td></tr>
+              <tr class="dre-row-total"><td style="color:#10b981">= LUCRO LÍQUIDO</td><td class="pos" style="text-align:right;font-weight:800">123.100</td><td class="pos" style="text-align:right;font-weight:800">150.940</td><td class="pos" style="text-align:right;font-weight:800">274.040</td><td class="pos" style="text-align:right">9,6%</td><td class="pos" style="text-align:right;font-weight:800">+42%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+Chart.defaults.color='#64748b';Chart.defaults.font.family='Inter,sans-serif';
+const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const tt={backgroundColor:'rgba(13,21,38,0.95)',borderColor:'rgba(0,212,255,0.2)',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',cornerRadius:8};
+
+// Waterfall simulado com barras empilhadas flutuantes
+const wfCtx=document.getElementById('waterfallChart').getContext('2d');
+const wfLabels=['Receita Bruta','(-) Deduções','(-) CMV','Lucro Bruto','(-) Desp. Vendas','(-) Desp. Adm','EBITDA','(-) Financeiro','Lucro Líquido'];
+const wfBase=[0,2627,2455,0,1033,680,601,0,357];
+const wfBar=[2840,185,1658,1033,353,157,522,244,274];
+const wfColors=['rgba(0,212,255,0.8)','rgba(239,68,68,0.7)','rgba(239,68,68,0.7)','rgba(16,185,129,0.85)','rgba(239,68,68,0.7)','rgba(239,68,68,0.7)','rgba(16,185,129,0.85)','rgba(239,68,68,0.7)','rgba(16,185,129,0.9)'];
+
+new Chart(wfCtx,{type:'bar',data:{labels:wfLabels,datasets:[{label:'Offset',data:wfBase,backgroundColor:'transparent',borderWidth:0},{label:'Valor',data:wfBar,backgroundColor:wfColors,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>c.datasetIndex===1?` R$ ${c.parsed.y.toFixed(0)}k`:null}}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#64748b',font:{size:10}}},y:{stacked:true,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v+'k'}}}}});
+
+// Margens
+const compCtx=document.getElementById('margensChart').getContext('2d');
+const mb=[35.2,36.8,37.4,38.1,38.5,37.9,38.2,39.1,38.8,39.4,38.6,38.2];
+const ebt=[16.1,17.2,17.8,18.2,18.8,18.4,18.5,19.1,18.7,19.3,18.9,18.4];
+const ll=[9.1,9.8,10.2,10.5,11.0,10.8,10.9,11.4,11.1,11.8,11.4,9.6];
+new Chart(compCtx,{type:'line',data:{labels:meses,datasets:[{label:'Margem Bruta',data:mb,borderColor:'#10b981',fill:false,tension:0.45,pointRadius:3},{label:'EBITDA',data:ebt,borderColor:'#00d4ff',fill:false,tension:0.45,pointRadius:3},{label:'Lucro Líquido',data:ll,borderColor:'#8b5cf6',fill:false,tension:0.45,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+'%'}}}}});
+
+// Comparativo mensal
+const receitas=[198,215,232,248,268,235,242,285,261,274,290,292];
+const lucros=[19,21,23.7,26,29.5,25.3,26.3,32.5,29,32.3,33.1,28];
+const cmCtx=document.getElementById('compMensal').getContext('2d');
+new Chart(cmCtx,{type:'bar',data:{labels:meses,datasets:[{label:'Receita Bruta',data:receitas,backgroundColor:'rgba(0,212,255,0.5)',borderRadius:4,borderSkipped:false,yAxisID:'y'},{label:'Lucro Líquido',data:lucros,backgroundColor:'rgba(16,185,129,0.75)',borderRadius:4,borderSkipped:false,yAxisID:'y'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: R$ ${c.parsed.y.toFixed(0)}k`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v+'k'}}}}});
+
+// Composição custos
+const ccCtx=document.getElementById('custosChart').getContext('2d');
+new Chart(ccCtx,{type:'doughnut',data:{labels:['CMV (Mercadorias)','Desp. Vendas','Desp. Administrativas','Financeiro','IRPJ/CSLL','Lucro Líquido'],datasets:[{data:[58.4,12.4,5.5,4.1,2.9,9.6],backgroundColor:['rgba(239,68,68,0.8)','rgba(249,115,22,0.8)','rgba(245,158,11,0.8)','rgba(139,92,246,0.8)','rgba(100,116,139,0.7)','rgba(16,185,129,0.9)'],borderColor:'#0d1526',borderWidth:3,hoverOffset:8}]},options:{responsive:true,cutout:'58%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',usePointStyle:true,pointStyleWidth:10,padding:10,font:{size:11}}},tooltip:{...tt,callbacks:{label:c=>` ${c.label}: ${c.parsed.toFixed(1)}%`}}}}});
+</script>
+</body>
+</html>

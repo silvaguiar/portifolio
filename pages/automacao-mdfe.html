@@ -1,0 +1,871 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema MDF-e — LP Intelligence</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* Terminal & steps */
+    .t-line{display:flex;align-items:flex-start;gap:0.5rem;animation:lineIn 0.3s ease backwards}
+    @keyframes lineIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+    .t-prompt{color:#00d4ff;flex-shrink:0}.t-text{color:#94a3b8}.t-success{color:#10b981}.t-warning{color:#f59e0b}.t-error{color:#ef4444}.t-info{color:#8b5cf6}.t-data{color:#e2e8f0}
+    .cursor{display:inline-block;width:8px;height:14px;background:#00d4ff;animation:blink 1s step-end infinite;vertical-align:middle;margin-left:2px}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .terminal-card{background:#020812;border:1px solid rgba(0,212,255,0.2);border-radius:12px;overflow:hidden}
+    .terminal-header{background:#0d1526;padding:0.75rem 1rem;display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid rgba(0,212,255,0.1)}
+    .terminal-dots{display:flex;gap:0.4rem}
+    .terminal-dot{width:10px;height:10px;border-radius:50%}
+    .terminal-title{font-size:0.75rem;color:#64748b;margin-left:0.5rem;font-family:monospace}
+    .terminal-body{padding:1.25rem;min-height:280px;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.8;overflow-y:auto;max-height:320px}
+    .btn-run{background:linear-gradient(135deg,#00d4ff,#1a4aff);color:#050810;font-weight:700;font-size:0.9rem;padding:0.75rem 2rem;border-radius:10px;border:none;cursor:pointer;transition:all 0.3s ease;display:inline-flex;align-items:center;gap:0.5rem}
+    .btn-run:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,0.35)}
+    .btn-run:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .step-item{display:flex;align-items:center;gap:1rem;padding:0.9rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;transition:all 0.4s ease;margin-bottom:0.75rem}
+    .step-item.done{border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.05)}
+    .step-item.running{border-color:rgba(0,212,255,0.4);background:rgba(0,212,255,0.05)}
+    .step-icon{font-size:1.2rem;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0}
+    .step-icon.done{background:rgba(16,185,129,0.12)}.step-icon.running{background:rgba(0,212,255,0.12)}.step-icon.pending{background:rgba(100,116,139,0.12)}
+    .step-name{font-size:0.875rem;font-weight:600;color:#e2e8f0;flex:1}
+    .step-detail{font-size:0.75rem;color:#64748b;margin-top:0.15rem}
+    .step-status{font-size:0.75rem;font-weight:700}
+    .step-status.done{color:#10b981}.step-status.running{color:#00d4ff}.step-status.pending{color:#64748b}
+    .auto-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+    @media(max-width:900px){.auto-layout{grid-template-columns:1fr}}
+
+    /* MDF-e preview card */
+    .mdfe-preview{background:#020812;border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:1.75rem;display:none;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.8}
+    .mdfe-preview.show{display:block;animation:fadeIn 0.5s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .mdfe-header{color:#10b981;font-weight:bold;margin-bottom:1.25rem;font-size:0.95rem;font-family:'Inter',sans-serif}
+    .mdfe-field{display:flex;gap:1rem;margin:0.2rem 0}
+    .mdfe-key{color:#64748b;min-width:200px}
+    .mdfe-val{color:#e2e8f0}
+    .mdfe-hr{border:none;border-top:1px solid rgba(0,212,255,0.1);margin:0.75rem 0}
+    .status-route{display:flex;align-items:center;gap:0;margin:1.5rem 0}
+    .route-point{display:flex;flex-direction:column;align-items:center;gap:0.25rem}
+    .route-dot{width:14px;height:14px;border-radius:50%;background:#10b981;border:2px solid #10b981}
+    .route-line{flex:1;height:2px;background:linear-gradient(90deg,#10b981,#00d4ff)}
+    .route-label{font-size:0.72rem;color:#94a3b8;font-family:'Inter',sans-serif;white-space:nowrap}
+
+    /* App screenshot mockup */
+    .app-mockup{background:#0a0f20;border:1px solid rgba(0,212,255,0.15);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+    .app-header{background:#111d35;padding:0.75rem 1rem;display:flex;align-items:center;gap:0.75rem;border-bottom:1px solid rgba(0,212,255,0.1)}
+    .app-sidebar{background:#080f1e;border-right:1px solid rgba(0,212,255,0.08);padding:1rem 0;width:180px;flex-shrink:0}
+    .app-menu-item{padding:0.6rem 1rem;font-size:0.8rem;color:#64748b;display:flex;align-items:center;gap:0.6rem;cursor:pointer;transition:all 0.2s;border-left:2px solid transparent}
+    .app-menu-item.active{background:rgba(0,212,255,0.08);color:#00d4ff;border-left-color:#00d4ff}
+    .app-body{flex:1;padding:1.25rem}
+    .app-layout{display:flex;min-height:340px}
+    .stat-mini{background:#111d35;border:1px solid rgba(0,212,255,0.1);border-radius:8px;padding:0.75rem;text-align:center;flex:1}
+    .stat-mini-value{font-size:1.4rem;font-weight:800;color:#00d4ff}
+    .stat-mini-label{font-size:0.7rem;color:#64748b;margin-top:0.15rem}
+    .mdfe-row{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.03);font-size:0.78rem;border-radius:6px;transition:background 0.2s}
+    .mdfe-row:hover{background:rgba(0,212,255,0.04)}
+    .badge-aut{background:rgba(16,185,129,0.15);color:#10b981;font-size:0.68rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px}
+    .badge-enc{background:rgba(245,158,11,0.15);color:#f59e0b;font-size:0.68rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px}
+    .badge-can{background:rgba(239,68,68,0.15);color:#ef4444;font-size:0.68rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px}
+    .badge-pen{background:rgba(100,116,139,0.15);color:#64748b;font-size:0.68rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px}
+
+    /* ====== MODAL EMISSÃO ====== */
+    .modal-overlay{
+      position:fixed;inset:0;z-index:9999;
+      background:rgba(5,8,16,0.92);backdrop-filter:blur(8px);
+      display:none;align-items:center;justify-content:center;
+      padding:1rem;
+    }
+    .modal-overlay.open{display:flex;animation:mFadeIn 0.3s ease}
+    @keyframes mFadeIn{from{opacity:0}to{opacity:1}}
+    .modal-window{
+      background:#0d1526;border:1px solid rgba(0,212,255,0.2);
+      border-radius:16px;width:100%;max-width:980px;max-height:92vh;
+      display:flex;flex-direction:column;overflow:hidden;
+      box-shadow:0 30px 80px rgba(0,0,0,0.7);
+      animation:mSlideUp 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes mSlideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+    .modal-titlebar{
+      background:#080f1e;padding:0.9rem 1.25rem;
+      display:flex;align-items:center;gap:1rem;
+      border-bottom:1px solid rgba(0,212,255,0.12);
+      flex-shrink:0;
+    }
+    .modal-dots{display:flex;gap:0.4rem}
+    .modal-dot{width:11px;height:11px;border-radius:50%;cursor:pointer;transition:opacity 0.2s}
+    .modal-dot:hover{opacity:0.7}
+    .modal-title{font-size:0.82rem;font-weight:700;color:#94a3b8;letter-spacing:0.3px}
+    .modal-sefaz{margin-left:auto;display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;color:#10b981}
+    .modal-body{display:flex;flex:1;overflow:hidden}
+    .modal-sidebar{
+      background:#080f1e;border-right:1px solid rgba(0,212,255,0.08);
+      padding:1rem 0;width:200px;flex-shrink:0;overflow-y:auto;
+    }
+    .msb-section{padding:0.4rem 1rem;font-size:0.62rem;color:#374151;text-transform:uppercase;letter-spacing:1.2px;margin-top:0.5rem}
+    .msb-item{
+      padding:0.6rem 1rem;font-size:0.8rem;color:#64748b;
+      display:flex;align-items:center;gap:0.6rem;border-left:2px solid transparent;
+      transition:all 0.2s;cursor:default;
+    }
+    .msb-item.active{background:rgba(0,212,255,0.07);color:#00d4ff;border-left-color:#00d4ff}
+    .msb-item.done-menu{color:#10b981;border-left-color:rgba(16,185,129,0.4)}
+    .modal-content{flex:1;overflow-y:auto;padding:1.5rem}
+    /* Steps tabs */
+    .step-tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,0.07)}
+    .step-tab{
+      padding:0.6rem 1.25rem;font-size:0.8rem;font-weight:600;color:#64748b;
+      border-bottom:2px solid transparent;cursor:default;display:flex;align-items:center;gap:0.4rem;
+      transition:all 0.3s;
+    }
+    .step-tab.active{color:#00d4ff;border-bottom-color:#00d4ff}
+    .step-tab.done-tab{color:#10b981;border-bottom-color:rgba(16,185,129,0.4)}
+    .step-tab .tab-num{width:20px;height:20px;border-radius:50%;background:currentColor;color:#050810;font-size:0.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+    /* Form fields */
+    .form-section{margin-bottom:1.25rem}
+    .form-section-title{font-size:0.72rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:0.75rem;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:0.4rem}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+    .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem}
+    .form-fld{display:flex;flex-direction:column;gap:0.3rem}
+    .form-label{font-size:0.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px}
+    .form-input{
+      background:#070e1c;border:1px solid rgba(255,255,255,0.1);border-radius:6px;
+      padding:0.6rem 0.85rem;color:#e2e8f0;font-family:'Inter',sans-serif;font-size:0.85rem;
+      outline:none;transition:all 0.25s;
+    }
+    .form-input:focus,.form-input.typing{border-color:#00d4ff;box-shadow:0 0 0 3px rgba(0,212,255,0.1);color:#00d4ff}
+    .form-input.filled{border-color:rgba(16,185,129,0.4);color:#e2e8f0}
+    .form-select{
+      background:#070e1c;border:1px solid rgba(255,255,255,0.1);border-radius:6px;
+      padding:0.6rem 0.85rem;color:#64748b;font-family:'Inter',sans-serif;font-size:0.85rem;
+      outline:none;transition:all 0.25s;width:100%;
+    }
+    .form-select.filled{border-color:rgba(16,185,129,0.4);color:#e2e8f0}
+    /* Doc table */
+    .doc-table{width:100%;border-collapse:collapse;font-size:0.82rem}
+    .doc-table th{background:#070e1c;color:#64748b;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:0.5rem 0.75rem;text-align:left;border-bottom:1px solid rgba(255,255,255,0.07)}
+    .doc-table td{padding:0.55rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.04);color:#94a3b8;transition:all 0.3s}
+    .doc-table tr.appearing td{color:#e2e8f0;background:rgba(16,185,129,0.04)}
+    /* Transmission screen */
+    .transmit-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:1.5rem}
+    .transmit-spinner{
+      width:72px;height:72px;border:3px solid rgba(0,212,255,0.15);
+      border-top-color:#00d4ff;border-radius:50%;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .transmit-steps{display:flex;flex-direction:column;gap:0.5rem;width:100%;max-width:360px}
+    .ts-item{display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;color:#64748b;transition:all 0.4s}
+    .ts-item.ts-done{color:#10b981}
+    .ts-item.ts-active{color:#00d4ff}
+    .ts-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+    /* Success screen */
+    .success-screen{
+      background:linear-gradient(135deg,rgba(16,185,129,0.06),rgba(0,212,255,0.04));
+      border:1px solid rgba(16,185,129,0.25);border-radius:12px;
+      padding:2rem;display:none;
+    }
+    .success-screen.show{display:block;animation:mFadeIn 0.5s ease}
+    .success-chave{font-family:monospace;font-size:0.78rem;color:#00d4ff;word-break:break-all;line-height:1.8}
+    .success-field{display:flex;gap:1rem;margin:0.3rem 0;font-size:0.85rem}
+    .success-key{color:#64748b;min-width:180px}
+    .success-val{color:#e2e8f0}
+    .modal-footer{
+      background:#080f1e;padding:0.9rem 1.25rem;
+      display:flex;align-items:center;justify-content:flex-end;gap:0.75rem;
+      border-top:1px solid rgba(0,212,255,0.08);flex-shrink:0;
+    }
+    .mbtn{padding:0.6rem 1.5rem;border-radius:8px;font-size:0.85rem;font-weight:700;border:none;cursor:pointer;transition:all 0.25s;display:inline-flex;align-items:center;gap:0.4rem}
+    .mbtn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#64748b}
+    .mbtn-ghost:hover{border-color:rgba(255,255,255,0.2);color:#e2e8f0}
+    .mbtn-primary{background:linear-gradient(135deg,#00d4ff,#1a4aff);color:#050810}
+    .mbtn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,255,0.3)}
+    .mbtn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .mbtn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+    .pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;animation:pulse 1.5s ease infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.8)}}
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html" class="active"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>🚛 Sistema de Manifesto MDF-e</h2>
+        <p>Sistema desenvolvido pela LP Intelligence — Demonstração ao vivo</p>
+      </div>
+      <div class="topbar-right">
+        <div class="status-badge" style="background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.3);color:#8b5cf6"><div class="status-dot" style="background:#8b5cf6"></div> Desenvolvido pela LP</div>
+        <div class="status-badge"><div class="status-dot"></div> SEFAZ Conectado</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- Banner explicativo -->
+      <div style="background:linear-gradient(135deg,rgba(139,92,246,0.08),rgba(0,212,255,0.06));border:1px solid rgba(139,92,246,0.25);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;display:flex;gap:1.5rem;align-items:flex-start">
+        <div style="font-size:2rem;line-height:1">🚛</div>
+        <div style="flex:1">
+          <div style="font-weight:700;color:#e2e8f0;font-size:1rem;margin-bottom:0.5rem">Sistema de Emissão de MDF-e — Manifesto de Documentos Fiscais Eletrônicos</div>
+          <div style="font-size:0.875rem;color:#94a3b8;line-height:1.7">
+            Sistema web completo desenvolvido internamente pela <strong style="color:#00d4ff">LP Intelligence</strong> para gestão e emissão de MDF-e integrado à SEFAZ.
+            Permite <strong style="color:#e2e8f0">emitir, autorizar, encerrar e cancelar</strong> manifestos de transporte com motoristas e veículos cadastrados —
+            com dashboard de acompanhamento em tempo real.
+          </div>
+          <div style="display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:#10b981"><span>✓</span> Integração SEFAZ via API</div>
+            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:#10b981"><span>✓</span> Cadastro de Motoristas/Veículos</div>
+            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:#10b981"><span>✓</span> Dashboard em Tempo Real</div>
+            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:#10b981"><span>✓</span> Encerramento Automático</div>
+            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:#10b981"><span>✓</span> Exportação de Relatórios</div>
+          </div>
+        </div>
+        <button class="btn-run" onclick="openModal()" id="runBtn" style="white-space:nowrap;flex-shrink:0">🚛 Emitir MDF-e</button>
+      </div>
+
+      <!-- KPIs do sistema real -->
+      <div class="kpi-grid kpi-grid-4" style="margin-bottom:1.5rem">
+        <div class="kpi-card cyan"> <div class="kpi-header"><div class="kpi-icon cyan">📄</div><div class="kpi-trend up">+12 hoje</div></div><div class="kpi-value">69</div><div class="kpi-label">Total MDF-e Emitidos</div><div class="kpi-sub">No período atual</div></div>
+        <div class="kpi-card green"><div class="kpi-header"><div class="kpi-icon green">✅</div><div class="kpi-trend up">100%</div></div><div class="kpi-value">2</div><div class="kpi-label">Autorizados (em trânsito)</div><div class="kpi-sub">Aguardando encerramento</div></div>
+        <div class="kpi-card yellow"><div class="kpi-header"><div class="kpi-icon yellow">🏁</div><div class="kpi-trend up">81,2%</div></div><div class="kpi-value">56</div><div class="kpi-label">Encerrados</div><div class="kpi-sub">Percurso finalizado</div></div>
+        <div class="kpi-card red">  <div class="kpi-header"><div class="kpi-icon red">❌</div><div class="kpi-trend up">↓ 0%</div></div><div class="kpi-value">0</div><div class="kpi-label">Com Rejeição</div><div class="kpi-sub">0 erros no período</div></div>
+      </div>
+
+      <!-- Mockup visual do sistema -->
+      <div class="chart-card" style="padding:0.5rem;margin-bottom:1.5rem">
+        <div style="padding:0.75rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:0.875rem;font-weight:700;color:#e2e8f0">🖥️ Preview — Tela do Sistema</div>
+          <span class="tag tag-purple" style="font-size:0.72rem">Sistema real desenvolvido pela LP Intelligence</span>
+        </div>
+        <div class="app-mockup" style="margin:0.75rem;border-radius:10px">
+          <div class="app-header">
+            <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:#fff">M</div>
+            <div style="font-size:0.875rem;font-weight:700;color:#e2e8f0">MDF-e — Sistema de Emissão</div>
+            <div style="margin-left:auto;display:flex;gap:0.5rem">
+              <div style="width:8px;height:8px;border-radius:50%;background:#10b981"></div>
+              <span style="font-size:0.72rem;color:#10b981">SEFAZ Conectado</span>
+            </div>
+          </div>
+          <div class="app-layout">
+            <div class="app-sidebar">
+              <div class="app-menu-item active"><span>📊</span> Dashboard</div>
+              <div class="app-menu-item"><span>➕</span> Emitir MDF-e</div>
+              <div class="app-menu-item"><span>📋</span> MDF-e Emitidos</div>
+              <div style="padding:0.5rem 1rem;font-size:0.65rem;color:#374151;text-transform:uppercase;letter-spacing:1px;margin-top:0.5rem">Cadastros</div>
+              <div class="app-menu-item"><span>👤</span> Motoristas</div>
+              <div class="app-menu-item"><span>🚛</span> Veículos</div>
+              <div class="app-menu-item"><span>🏢</span> Empresa</div>
+              <div style="padding:0.5rem 1rem;font-size:0.65rem;color:#374151;text-transform:uppercase;letter-spacing:1px;margin-top:0.5rem">Sistema</div>
+              <div class="app-menu-item"><span>⚙️</span> Configurações</div>
+            </div>
+            <div class="app-body">
+              <div style="font-size:0.9rem;font-weight:700;color:#e2e8f0;margin-bottom:0.25rem">Dashboard</div>
+              <div style="font-size:0.72rem;color:#64748b;margin-bottom:1rem">Visão geral do sistema de emissão de MDF-e</div>
+              <div style="display:flex;gap:0.75rem;margin-bottom:1rem">
+                <div class="stat-mini"><div class="stat-mini-value">69</div><div class="stat-mini-label">Total MDF-e</div></div>
+                <div class="stat-mini" style="border-color:rgba(16,185,129,0.15)"><div class="stat-mini-value" style="color:#10b981">2</div><div class="stat-mini-label">Autorizados</div></div>
+                <div class="stat-mini" style="border-color:rgba(245,158,11,0.15)"><div class="stat-mini-value" style="color:#f59e0b">56</div><div class="stat-mini-label">Encerrados</div></div>
+                <div class="stat-mini" style="border-color:rgba(239,68,68,0.15)"><div class="stat-mini-value" style="color:#ef4444">0</div><div class="stat-mini-label">Com Rejeição</div></div>
+              </div>
+              <div style="display:flex;gap:0.75rem;margin-bottom:1rem">
+                <div style="flex:1;background:#111d35;border:1px solid rgba(0,212,255,0.1);border-radius:8px;padding:0.75rem;cursor:pointer;transition:all 0.2s;text-align:center;font-size:0.8rem;color:#00d4ff;font-weight:600">⚡ Ações Rápidas</div>
+              </div>
+              <div style="background:#111d35;border:1px solid rgba(0,212,255,0.1);border-radius:8px;padding:0">
+                <div style="padding:0.6rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-size:0.78rem;font-weight:700;color:#00d4ff">🚛 MDF-e Recentes</span>
+                </div>
+                <div class="mdfe-row"><span style="color:#94a3b8;font-family:monospace;font-size:0.75rem">000109</span><span style="flex:1;color:#e2e8f0;font-size:0.75rem">CARLOS EDUARDO MENEZES SILVA</span><span style="color:#64748b;font-size:0.72rem">RN→PB</span><span class="badge-aut">AUTORIZADO</span></div>
+                <div class="mdfe-row"><span style="color:#94a3b8;font-family:monospace;font-size:0.75rem">000108</span><span style="flex:1;color:#e2e8f0;font-size:0.75rem">ROBERTO ALVES SOUZA</span><span style="color:#64748b;font-size:0.72rem">PB→PB</span><span class="badge-aut">AUTORIZADO</span></div>
+                <div class="mdfe-row"><span style="color:#94a3b8;font-family:monospace;font-size:0.75rem">000107</span><span style="flex:1;color:#e2e8f0;font-size:0.75rem">CARLOS EDUARDO MENEZES SILVA</span><span style="color:#64748b;font-size:0.72rem">PB→RN</span><span class="badge-enc">ENCERRADO</span></div>
+                <div class="mdfe-row"><span style="color:#94a3b8;font-family:monospace;font-size:0.75rem">000106</span><span style="flex:1;color:#e2e8f0;font-size:0.75rem">CARLOS EDUARDO MENEZES SILVA</span><span style="color:#64748b;font-size:0.72rem">PB→RN</span><span class="badge-enc">ENCERRADO</span></div>
+                <div class="mdfe-row"><span style="color:#94a3b8;font-family:monospace;font-size:0.75rem">000103</span><span style="flex:1;color:#e2e8f0;font-size:0.75rem">CARLOS EDUARDO MENEZES SILVA</span><span style="color:#64748b;font-size:0.72rem">PB→RN</span><span class="badge-can">CANCELADO</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo interativa -->
+      <div class="auto-layout">
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Processo de Emissão MDF-e</div>
+          <div id="stepList">
+            <div class="step-item" id="m1"><div class="step-icon pending">📋</div><div><div class="step-name">Selecionar Motorista e Veículo</div><div class="step-detail">Buscando cadastros do sistema</div></div><span class="step-status pending" id="ms1">Aguardando</span></div>
+            <div class="step-item" id="m2"><div class="step-icon pending">🗺️</div><div><div class="step-name">Definir Percurso (UF x UF)</div><div class="step-detail">RN → PB — rodovia BR-230</div></div><span class="step-status pending" id="ms2">Aguardando</span></div>
+            <div class="step-item" id="m3"><div class="step-icon pending">📦</div><div><div class="step-name">Vincular Documentos Fiscais</div><div class="step-detail">NF-e e CT-e do carregamento</div></div><span class="step-status pending" id="ms3">Aguardando</span></div>
+            <div class="step-item" id="m4"><div class="step-icon pending">✅</div><div><div class="step-name">Validar Dados Fiscais</div><div class="step-detail">RNTRC, CNH, ANTT, placa</div></div><span class="step-status pending" id="ms4">Aguardando</span></div>
+            <div class="step-item" id="m5"><div class="step-icon pending">📡</div><div><div class="step-name">Transmitir à SEFAZ</div><div class="step-detail">Assinatura digital A1/A3</div></div><span class="step-status pending" id="ms5">Aguardando</span></div>
+            <div class="step-item" id="m6"><div class="step-icon pending">🔑</div><div><div class="step-name">Receber Autorização</div><div class="step-detail">Protocolo + Chave de Acesso 44 dig.</div></div><span class="step-status pending" id="ms6">Aguardando</span></div>
+            <div class="step-item" id="m7"><div class="step-icon pending">🏁</div><div><div class="step-name">Encerrar MDF-e (destino)</div><div class="step-detail">Comunicar chegada ao destino</div></div><span class="step-status pending" id="ms7">Aguardando</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Log do Sistema</div>
+          <div class="terminal-card">
+            <div class="terminal-header">
+              <div class="terminal-dots"><div class="terminal-dot" style="background:#ef4444"></div><div class="terminal-dot" style="background:#f59e0b"></div><div class="terminal-dot" style="background:#10b981"></div></div>
+              <span class="terminal-title">mdfe-system v2.0 — sefaz_rn.py</span>
+            </div>
+            <div class="terminal-body" id="mdfeTerm">
+              <div class="t-line"><span class="t-prompt">$</span><span class="t-text">Sistema MDF-e aguardando...<span class="cursor"></span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MDF-e resultado -->
+      <div class="mdfe-preview" id="mdfeResult">
+        <div class="mdfe-header">✅ MDF-e Nº 000110 — Autorizado com Sucesso!</div>
+
+        <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1.25rem">
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;font-family:'Inter',sans-serif">Rota do percurso:</div>
+          <div class="status-route" style="flex:1;min-width:200px">
+            <div class="route-point"><div class="route-dot"></div><div class="route-label">RN (Natal)</div></div>
+            <div class="route-line"></div>
+            <div class="route-point"><div class="route-dot" style="background:#00d4ff;border-color:#00d4ff"></div><div class="route-label">PB (Campina Grande)</div></div>
+          </div>
+        </div>
+
+        <div class="mdfe-field"><span class="mdfe-key">Chave de Acesso (44 dígitos):</span><span class="mdfe-val" style="color:#00d4ff;word-break:break-all;font-size:0.78rem">2412 2405 4899 2300 0188 5800 1000 1100 3100 1244 8000</span></div>
+        <hr class="mdfe-hr"/>
+        <div class="mdfe-field"><span class="mdfe-key">Emitente CNPJ:</span><span class="mdfe-val">05.489.923/0001-11 — Transportes Alpha Ltda</span></div>
+        <div class="mdfe-field"><span class="mdfe-key">Motorista:</span><span class="mdfe-val">CARLOS EDUARDO MENEZES SILVA — CNH: 12345678901</span></div>
+        <div class="mdfe-field"><span class="mdfe-key">Veículo Tração:</span><span class="mdfe-val">ABC-1234 — Caminhão Scania R450 — ANTT: 98765432</span></div>
+        <div class="mdfe-field"><span class="mdfe-key">Reboque:</span><span class="mdfe-val">DEF-5678 — Carreta 3 eixos</span></div>
+        <hr class="mdfe-hr"/>
+        <div class="mdfe-field"><span class="mdfe-key">UF Percorridas:</span><span class="mdfe-val">RN → PB (2 estados)</span></div>
+        <div class="mdfe-field"><span class="mdfe-key">NF-e vinculadas:</span><span class="mdfe-val">3 notas fiscais (Chaves incluídas no XML)</span></div>
+        <div class="mdfe-field"><span class="mdfe-key">Valor total carga:</span><span class="mdfe-val">R$ 48.750,00</span></div>
+        <div class="mdfe-field"><span class="mdfe-key">Peso bruto:</span><span class="mdfe-val">12.480 kg</span></div>
+        <hr class="mdfe-hr"/>
+        <div class="mdfe-field"><span class="mdfe-key">Protocolo SEFAZ:</span><span class="mdfe-val" style="color:#10b981;font-weight:700">241240000005897 — AUTORIZADO em 13/04/2025 15:42:31</span></div>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;font-family:'Inter',sans-serif">
+          <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:0.75rem 1.25rem;font-size:0.82rem;color:#10b981">✅ MDF-e Autorizado e salvo no sistema</div>
+          <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:8px;padding:0.75rem 1.25rem;font-size:0.82rem;color:#00d4ff">📄 XML disponível para download</div>
+          <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:0.75rem 1.25rem;font-size:0.82rem;color:#f59e0b">📧 Enviado ao motorista via WhatsApp</div>
+        </div>
+      </div>
+
+      <!-- Gráficos de histórico MDF-e -->
+      <div class="chart-row chart-row-2" style="margin-top:1.5rem">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">MDF-e por Status</div><div class="chart-subtitle">Distribuição atual do sistema</div></div></div>
+          <div class="chart-area"><canvas id="statusChart" height="220"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Emissões por Mês</div><div class="chart-subtitle">Histórico de manifestos emitidos</div></div></div>
+          <div class="chart-area"><canvas id="mensal" height="220"></canvas></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- ====== MODAL EMISSÃO MDF-e ====== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-window">
+    <!-- Titlebar -->
+    <div class="modal-titlebar">
+      <div class="modal-dots">
+        <div class="modal-dot" style="background:#ef4444" onclick="closeModal()"></div>
+        <div class="modal-dot" style="background:#f59e0b"></div>
+        <div class="modal-dot" style="background:#10b981"></div>
+      </div>
+      <span class="modal-title">MDF-e — Sistema de Emissão &nbsp;|&nbsp; Emitir Novo Manifesto</span>
+      <div class="modal-sefaz"><span class="pulse-dot"></span> SEFAZ Conectado</div>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+      <!-- Sidebar estilo sistema real -->
+      <div class="modal-sidebar">
+        <div class="msb-section">Menu Principal</div>
+        <div class="msb-item">📊 Dashboard</div>
+        <div class="msb-item active" id="msb-emitir">➕ Emitir MDF-e</div>
+        <div class="msb-item">📋 MDF-e Emitidos</div>
+        <div class="msb-section">Cadastros</div>
+        <div class="msb-item">👤 Motoristas</div>
+        <div class="msb-item">🚛 Veículos</div>
+        <div class="msb-item">🏢 Empresa</div>
+        <div class="msb-section">Sistema</div>
+        <div class="msb-item">⚙️ Configurações</div>
+      </div>
+
+      <!-- Conteúdo principal -->
+      <div class="modal-content">
+        <div style="font-size:1rem;font-weight:800;color:#e2e8f0;margin-bottom:0.25rem">Emitir Novo MDF-e</div>
+        <div style="font-size:0.78rem;color:#64748b;margin-bottom:1.25rem">Preencha os dados do manifesto e transmita à SEFAZ</div>
+
+        <!-- Step tabs -->
+        <div class="step-tabs">
+          <div class="step-tab active" id="tab1"><div class="tab-num">1</div>Identificação</div>
+          <div class="step-tab" id="tab2"><div class="tab-num">2</div>Percurso</div>
+          <div class="step-tab" id="tab3"><div class="tab-num">3</div>Documentos</div>
+          <div class="step-tab" id="tab4"><div class="tab-num">4</div>Transmissão</div>
+        </div>
+
+        <!-- PASSO 1 — Identificação -->
+        <div id="step1">
+          <div class="form-section">
+            <div class="form-section-title">Dados do Transporte</div>
+            <div class="form-grid">
+              <div class="form-fld">
+                <label class="form-label">Motorista *</label>
+                <input class="form-input" id="f-motorista" placeholder="Selecione o motorista..." readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">CPF do Motorista</label>
+                <input class="form-input" id="f-cpf" placeholder="---" readonly />
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:0.75rem">
+              <div class="form-fld">
+                <label class="form-label">CNH</label>
+                <input class="form-input" id="f-cnh" placeholder="---" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">Validade CNH</label>
+                <input class="form-input" id="f-valcnh" placeholder="---" readonly />
+              </div>
+            </div>
+          </div>
+          <div class="form-section" style="margin-top:1rem">
+            <div class="form-section-title">Veículo Principal (Tração)</div>
+            <div class="form-grid-3">
+              <div class="form-fld">
+                <label class="form-label">Placa *</label>
+                <input class="form-input" id="f-placa" placeholder="---" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">RNTRC</label>
+                <input class="form-input" id="f-rntrc" placeholder="---" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">ANTT</label>
+                <input class="form-input" id="f-antt" placeholder="---" readonly />
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:0.75rem">
+              <div class="form-fld">
+                <label class="form-label">Modelo do Veículo</label>
+                <input class="form-input" id="f-modelo" placeholder="---" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">Reboque (Placa)</label>
+                <input class="form-input" id="f-reboque" placeholder="---" readonly />
+              </div>
+            </div>
+          </div>
+          <div class="form-section" style="margin-top:1rem">
+            <div class="form-section-title">Informações da Carga</div>
+            <div class="form-grid-3">
+              <div class="form-fld">
+                <label class="form-label">Peso Bruto (kg) *</label>
+                <input class="form-input" id="f-peso" placeholder="---" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">Valor Total (R$)</label>
+                <input class="form-input" id="f-valor" placeholder="---" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">CIOT</label>
+                <input class="form-input" id="f-ciot" placeholder="---" readonly />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 2 — Percurso (hidden) -->
+        <div id="step2" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title">Percurso do Manifesto</div>
+            <div class="form-grid">
+              <div class="form-fld">
+                <label class="form-label">UF de Início *</label>
+                <select class="form-select filled" id="f-uf1"><option>RN — Rio Grande do Norte</option></select>
+              </div>
+              <div class="form-fld">
+                <label class="form-label">UF de Fim *</label>
+                <select class="form-select filled" id="f-uf2"><option>PB — Paraíba</option></select>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:0.75rem">
+              <div class="form-fld">
+                <label class="form-label">Munícipio Carregamento</label>
+                <input class="form-input filled" value="Natal / RN" readonly />
+              </div>
+              <div class="form-fld">
+                <label class="form-label">Rodovia Principal</label>
+                <input class="form-input filled" value="BR-230" readonly />
+              </div>
+            </div>
+          </div>
+          <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:10px;padding:1.25rem;margin-top:0.75rem">
+            <div style="font-size:0.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem">Rota Selecionada</div>
+            <div style="display:flex;align-items:center;gap:0">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem">
+                <div style="width:14px;height:14px;border-radius:50%;background:#10b981;border:2px solid #10b981"></div>
+                <div style="font-size:0.8rem;color:#94a3b8">Natal</div>
+                <div style="font-size:0.7rem;color:#64748b">RN</div>
+              </div>
+              <div style="flex:1;height:2px;background:linear-gradient(90deg,#10b981,#00d4ff);margin:0 0.5rem;position:relative">
+                <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:0.7rem;color:#64748b;white-space:nowrap">BR-230 &nbsp;≈&nbsp; 287 km</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem">
+                <div style="width:14px;height:14px;border-radius:50%;background:#00d4ff;border:2px solid #00d4ff"></div>
+                <div style="font-size:0.8rem;color:#94a3b8">Campina Grande</div>
+                <div style="font-size:0.7rem;color:#64748b">PB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 3 — Documentos (hidden) -->
+        <div id="step3" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title" style="display:flex;align-items:center;justify-content:space-between">
+              <span>Documentos Fiscais Vinculados</span>
+              <span id="doc-count" style="color:#64748b;font-size:0.78rem;normal-case:true;text-transform:none;letter-spacing:0">0 documentos</span>
+            </div>
+            <table class="doc-table">
+              <thead><tr><th>#</th><th>Chave NF-e</th><th>Destinatário</th><th>Valor</th><th>Peso</th><th>Status</th></tr></thead>
+              <tbody id="docTableBody">
+                <tr><td colspan="6" style="text-align:center;color:#374151;padding:2rem;font-size:0.82rem">Carregando documentos...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PASSO 4 — Transmissão (hidden) -->
+        <div id="step4" style="display:none">
+          <div class="transmit-screen" id="transmitSending">
+            <div class="transmit-spinner" id="tSpinner"></div>
+            <div style="text-align:center">
+              <div style="font-size:1rem;font-weight:700;color:#e2e8f0" id="transmitLabel">Transmitindo à SEFAZ...</div>
+              <div style="font-size:0.82rem;color:#64748b;margin-top:0.3rem" id="transmitSub">Assinando XML com certificado digital A1</div>
+            </div>
+            <div class="transmit-steps" id="transmitSteps">
+              <div class="ts-item" id="ts0"><div class="ts-dot"></div>Preparando XML do MDF-e</div>
+              <div class="ts-item" id="ts1"><div class="ts-dot"></div>Assinando com certificado digital A1</div>
+              <div class="ts-item" id="ts2"><div class="ts-dot"></div>Conectando à SEFAZ-RN</div>
+              <div class="ts-item" id="ts3"><div class="ts-dot"></div>Enviando lote ao webservice</div>
+              <div class="ts-item" id="ts4"><div class="ts-dot"></div>Aguardando retorno do servidor</div>
+              <div class="ts-item" id="ts5"><div class="ts-dot"></div>Processando resposta</div>
+            </div>
+          </div>
+          <!-- Resultado autorizado -->
+          <div class="success-screen" id="successScreen">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+              <div style="width:52px;height:52px;border-radius:50%;background:rgba(16,185,129,0.15);border:2px solid #10b981;display:flex;align-items:center;justify-content:center;font-size:1.5rem">✅</div>
+              <div>
+                <div style="font-size:1.1rem;font-weight:800;color:#10b981">MDF-e Nº 000110 — AUTORIZADO!</div>
+                <div style="font-size:0.8rem;color:#64748b">Transmitido e autorizado pela SEFAZ em 13/04/2025 às 14:28:05</div>
+              </div>
+            </div>
+            <div style="margin-bottom:1rem">
+              <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.4rem">Chave de Acesso (44 dígitos)</div>
+              <div class="success-chave">2412 2405 4899 2300 0188 5800 1000 1100 3100 1244 8000</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.25rem 2rem;margin-bottom:1rem">
+              <div class="success-field"><span class="success-key">Protocolo SEFAZ:</span><span class="success-val" style="color:#10b981">241240000005897</span></div>
+              <div class="success-field"><span class="success-key">Motorista:</span><span class="success-val">CARLOS E. MENEZES SILVA</span></div>
+              <div class="success-field"><span class="success-key">Veículo:</span><span class="success-val">ABC-1234 — Scania R450</span></div>
+              <div class="success-field"><span class="success-key">Percurso:</span><span class="success-val">RN → PB (287 km)</span></div>
+              <div class="success-field"><span class="success-key">NF-e vinculadas:</span><span class="success-val">3 documentos</span></div>
+              <div class="success-field"><span class="success-key">Valor total carga:</span><span class="success-val">R$ 48.750,00</span></div>
+              <div class="success-field"><span class="success-key">Peso bruto:</span><span class="success-val">12.480 kg</span></div>
+              <div class="success-field"><span class="success-key">Tempo de emissão:</span><span class="success-val">00:04s</span></div>
+            </div>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+              <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:8px;padding:0.6rem 1rem;font-size:0.8rem;color:#10b981">✓ Salvo no sistema</div>
+              <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:8px;padding:0.6rem 1rem;font-size:0.8rem;color:#00d4ff">📄 XML disponível</div>
+              <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:0.6rem 1rem;font-size:0.8rem;color:#f59e0b">📲 Enviado ao motorista</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="mbtn mbtn-ghost" id="btnVoltar" onclick="modalBack()" style="display:none">← Voltar</button>
+      <button class="mbtn mbtn-ghost" onclick="closeModal()">✕ Fechar</button>
+      <button class="mbtn mbtn-primary" id="btnAvancar" onclick="modalNext()">Avançar →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color='#64748b';Chart.defaults.font.family='Inter,sans-serif';
+const tt={backgroundColor:'rgba(13,21,38,0.95)',borderColor:'rgba(0,212,255,0.2)',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',cornerRadius:8};
+
+// Status doughnut
+const sCtx=document.getElementById('statusChart').getContext('2d');
+new Chart(sCtx,{type:'doughnut',data:{labels:['Encerrados','Autorizados','Cancelados','Rejeitados'],datasets:[{data:[56,2,8,3],backgroundColor:['rgba(245,158,11,0.85)','rgba(16,185,129,0.85)','rgba(239,68,68,0.8)','rgba(100,116,139,0.7)'],borderColor:'#0d1526',borderWidth:3,hoverOffset:8}]},options:{responsive:true,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',usePointStyle:true,pointStyleWidth:10,padding:12,font:{size:11}}},tooltip:{...tt,callbacks:{label:c=>` ${c.label}: ${c.parsed} MDF-e`}}}}});
+
+// Mensal
+const meses=['Jan','Fev','Mar','Abr'];
+const qtMes=[18,22,25,69];
+const mCtx=document.getElementById('mensal').getContext('2d');
+const gM=mCtx.createLinearGradient(0,0,0,220);gM.addColorStop(0,'rgba(139,92,246,0.25)');gM.addColorStop(1,'rgba(139,92,246,0)');
+new Chart(mCtx,{type:'bar',data:{labels:meses,datasets:[{label:'MDF-e emitidos',data:qtMes,backgroundColor:'rgba(139,92,246,0.75)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y} manifestos`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// ====== DEMO INTERATIVA ======
+const logs=[
+  [400,'info','$ Iniciando mdfe-system v2.0'],
+  [700,'text','$ Conectando à base de dados...'],
+  [1000,'success','✓ Banco de dados conectado'],
+  [1300,'warning','⟳ [1] Buscando motorista...'],
+  [1700,'data','$ Motorista: CARLOS EDUARDO MENEZES SILVA'],
+  [2000,'data','$ CNH: 12345678901 | Válida: 15/08/2027'],
+  [2300,'data','$ Veículo: ABC-1234 | Scania R450'],
+  [2600,'success','✓ [1] Motorista e veículo selecionados'],
+  [3000,'warning','⟳ [2] Definindo percurso...'],
+  [3400,'data','$ UF Origem: RN (Rio Grande do Norte)'],
+  [3700,'data','$ UF Destino: PB (Paraíba)'],
+  [4000,'data','$ Rota: BR-230 | Distância estimada: 287 km'],
+  [4300,'success','✓ [2] Percurso definido: RN → PB'],
+  [4700,'warning','⟳ [3] Vinculando documentos fiscais...'],
+  [5100,'data','$ NF-e #001: 3524 1205 4899 2300 0188 ... ✓'],
+  [5400,'data','$ NF-e #002: 3524 1205 4899 2300 0189 ... ✓'],
+  [5700,'data','$ NF-e #003: 3524 1205 4899 2300 0190 ... ✓'],
+  [6000,'success','✓ [3] 3 documentos vinculados | Valor: R$ 48.750,00'],
+  [6400,'warning','⟳ [4] Validando dados fiscais...'],
+  [6800,'data','$ RNTRC: 248973 ✓ | ANTT: 98765432 ✓'],
+  [7100,'data','$ Peso carga: 12.480kg ✓ | Limite: 48.000kg ✓'],
+  [7400,'success','✓ [4] Todos os dados válidos'],
+  [7800,'warning','⟳ [5] Transmitindo à SEFAZ-RN...'],
+  [8200,'text','$ POST https://mdfe.sefaz.virtual.rs.gov.br/ws/MDFeRecepcao'],
+  [8600,'text','$ Assinando XML com certificado digital A1...'],
+  [9000,'warning','⟳ Aguardando resposta da SEFAZ...'],
+  [9600,'success','✓ [5+6] SEFAZ respondeu em 1.3s — AUTORIZADO'],
+  [10000,'data','$ Protocolo: 241240000005897'],
+  [10300,'data','$ Chave: 2412 2405 4899 ... 8000 (44 dígitos)'],
+  [10600,'success','✓ MDF-e 000110 salvo no sistema!'],
+  [11000,'warning','⟳ [7] Registrando encerramento no destino...'],
+  [11400,'text','$ Latitude/Longitude coletada do dispositivo do motorista'],
+  [11800,'success','✓ [7] MDF-e 000110 encerrado com sucesso em Campina Grande/PB'],
+  [12100,'data','━━━━━ RESUMO ━━━━━'],
+  [12300,'data','$ MDF-e nº: 000110'],
+  [12500,'data','$ Status final: ENCERRADO'],
+  [12700,'data','$ Tempo de emissão: 00:31s'],
+  [13000,'success','✅ PROCESSO CONCLUÍDO!'],
+];
+
+const stepStart=[1300,3000,4700,6400,7800,9000,11000];
+const stepDone=[2600,4300,6000,7400,9600,10600,11800];
+const cm={'text':'t-text','success':'t-success','warning':'t-warning','error':'t-error','info':'t-info','data':'t-data'};
+
+// ====== MODAL STATE ======
+let modalStep = 0;
+const TOTAL_STEPS = 4;
+
+function openModal() {
+  modalStep = 0;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  resetModal();
+  setTimeout(() => animateStep1(), 400);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function resetModal() {
+  // Reset all steps visibility
+  ['step1','step2','step3','step4'].forEach((id,i) => {
+    document.getElementById(id).style.display = i===0 ? 'block' : 'none';
+  });
+  // Reset tabs
+  for(let i=1;i<=4;i++) {
+    document.getElementById('tab'+i).className = 'step-tab' + (i===1?' active':'');
+  }
+  // Reset footer
+  document.getElementById('btnVoltar').style.display = 'none';
+  document.getElementById('btnAvancar').innerHTML = 'Avançar →';
+  document.getElementById('btnAvancar').disabled = false;
+  // Reset fields
+  ['f-motorista','f-cpf','f-cnh','f-valcnh','f-placa','f-rntrc','f-antt','f-modelo','f-reboque','f-peso','f-valor','f-ciot']
+    .forEach(id => { const el=document.getElementById(id); if(el){el.value=''; el.className='form-input';} });
+  document.getElementById('docTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#374151;padding:2rem;font-size:0.82rem">Aguardando...</td></tr>';
+  document.getElementById('doc-count').textContent = '0 documentos';
+  document.getElementById('successScreen').classList.remove('show');
+  document.getElementById('transmitSending').style.display = 'flex';
+  document.getElementById('tSpinner').style.display = 'block';
+  document.getElementById('transmitLabel').textContent = 'Transmitindo à SEFAZ...';
+  // reset transmit steps
+  for(let i=0;i<6;i++) { const el=document.getElementById('ts'+i); if(el){ el.classList.remove('ts-done','ts-active'); } }
+}
+
+// ====== ANIMATE STEP 1 ======
+const fakeData = [
+  {id:'f-motorista', val:'CARLOS EDUARDO MENEZES SILVA', delay:300},
+  {id:'f-cpf',       val:'048.***.***.87',                  delay:600},
+  {id:'f-cnh',       val:'12345678901',                     delay:900},
+  {id:'f-valcnh',    val:'15/08/2027',                      delay:1100},
+  {id:'f-placa',     val:'ABC-1234',                        delay:1400},
+  {id:'f-rntrc',     val:'248973',                          delay:1600},
+  {id:'f-antt',      val:'98765432',                        delay:1800},
+  {id:'f-modelo',    val:'Scania R450 — Cavalo 6x4',        delay:2000},
+  {id:'f-reboque',   val:'DEF-5678 — Carreta 3 eixos',      delay:2200},
+  {id:'f-peso',      val:'12.480',                          delay:2500},
+  {id:'f-valor',     val:'48.750,00',                       delay:2700},
+  {id:'f-ciot',      val:'01204892871',                     delay:2900},
+];
+
+function animateStep1() {
+  fakeData.forEach(({id,val,delay}) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.classList.add('typing');
+      let i = 0;
+      const interval = setInterval(() => {
+        el.value = val.substring(0, i+1);
+        i++;
+        if(i >= val.length) {
+          clearInterval(interval);
+          el.classList.remove('typing');
+          el.classList.add('filled');
+        }
+      }, 30);
+    }, delay);
+  });
+}
+
+// ====== ANIMATE STEP 3 — Documentos ======
+const docs = [
+  {chave:'3524 1205 4899 2300 0188 5503 0000 0051 2100 1234 5000', dest:'Tech Solutions SA',      val:'R$ 28.450,00', peso:'6.200 kg'},
+  {chave:'3524 1205 4899 2300 0188 5503 0000 0051 2100 1235 1000', dest:'Grupo ABC Comércio',     val:'R$ 12.800,00', peso:'3.840 kg'},
+  {chave:'3524 1205 4899 2300 0188 5503 0000 0051 2100 1236 8000', dest:'Distribui Mais Ltda',    val:'R$ 7.500,00',  peso:'2.440 kg'},
+];
+
+function animateDocs() {
+  const tbody = document.getElementById('docTableBody');
+  tbody.innerHTML = '';
+  docs.forEach((d, i) => {
+    setTimeout(() => {
+      const tr = document.createElement('tr');
+      tr.className = 'appearing';
+      tr.innerHTML = `
+        <td style="color:#64748b">${i+1}</td>
+        <td style="font-family:monospace;font-size:0.75rem;color:#00d4ff">${d.chave}</td>
+        <td>${d.dest}</td>
+        <td style="font-weight:600;color:#10b981">${d.val}</td>
+        <td>${d.peso}</td>
+        <td><span style="background:rgba(16,185,129,0.15);color:#10b981;font-size:0.7rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:100px">✓ OK</span></td>
+      `;
+      tbody.appendChild(tr);
+      document.getElementById('doc-count').textContent = `${i+1} documento${i>0?'s':''}`;
+    }, i * 500 + 200);
+  });
+}
+
+// ====== ANIMATE STEP 4 — Transmissão ======
+const tsLabels = [
+  'Preparando XML do MDF-e',
+  'Assinando com certificado digital A1',
+  'Conectando à SEFAZ-RN',
+  'Enviando lote ao webservice',
+  'Aguardando retorno do servidor',
+  'Processando resposta',
+];
+const tsDelays = [300, 800, 1400, 2100, 3000, 4200];
+const tsDoneAt = [700, 1300, 2000, 2900, 4100, 5200];
+
+function animateTransmit() {
+  tsDelays.forEach((d,i) => setTimeout(() => {
+    document.getElementById('ts'+i).classList.add('ts-active');
+  }, d));
+  tsDoneAt.forEach((d,i) => setTimeout(() => {
+    const el = document.getElementById('ts'+i);
+    el.classList.remove('ts-active');
+    el.classList.add('ts-done');
+    el.querySelector('.ts-dot').textContent = '';
+    el.innerHTML = `<div class="ts-dot"></div>✓ ${tsLabels[i]}`;
+  }, d));
+  setTimeout(() => {
+    document.getElementById('tSpinner').style.display = 'none';
+    document.getElementById('transmitLabel').textContent = '✅ MDF-e Autorizado!';
+    document.getElementById('transmitLabel').style.color = '#10b981';
+    document.getElementById('transmitSub').textContent = 'Protocolo recebido da SEFAZ';
+    setTimeout(() => {
+      document.getElementById('transmitSending').style.display = 'none';
+      document.getElementById('successScreen').classList.add('show');
+      document.getElementById('btnAvancar').textContent = '✓ Concluído';
+      document.getElementById('btnAvancar').className = 'mbtn mbtn-success';
+      document.getElementById('btnAvancar').onclick = closeModal;
+    }, 600);
+  }, 5800);
+}
+
+// ====== NAVEGAÇÃO ======
+function showStep(n) {
+  for(let i=1;i<=4;i++) {
+    document.getElementById('step'+i).style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('tab'+i);
+    tab.className = i < n ? 'step-tab done-tab' : i===n ? 'step-tab active' : 'step-tab';
+  }
+  document.getElementById('btnVoltar').style.display = n>1 ? 'inline-flex' : 'none';
+  const btnNext = document.getElementById('btnAvancar');
+  if(n === 3) { btnNext.innerHTML = '📡 Transmitir à SEFAZ →'; btnNext.className='mbtn mbtn-primary'; btnNext.onclick=modalNext; }
+  else if(n === 4) { /* handled in animateTransmit */ }
+  else { btnNext.innerHTML = 'Avançar →'; btnNext.className='mbtn mbtn-primary'; btnNext.onclick=modalNext; }
+}
+
+function modalNext() {
+  modalStep = Math.min(modalStep+1, TOTAL_STEPS-1);
+  showStep(modalStep+1);
+  if(modalStep===1) { /* step 2: no animation needed */ }
+  if(modalStep===2) animateDocs();
+  if(modalStep===3) { document.getElementById('btnAvancar').disabled=true; animateTransmit(); }
+}
+
+function modalBack() {
+  modalStep = Math.max(modalStep-1, 0);
+  showStep(modalStep+1);
+}
+
+// Close on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+// ====== DEMO TERMINAL (mantida para o log abaixo) ======
+function runMDFe(){
+  const btn=document.getElementById('runBtn');
+  openModal();
+}
+</script>
+</body>
+</html>

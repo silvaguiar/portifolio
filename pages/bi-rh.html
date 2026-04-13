@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BI de RH — LP Intelligence</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html" class="active"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>🧑‍💼 BI de Recursos Humanos</h2>
+        <p>Distribuidora Alpha Ltda — Dados simulados</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select"><option>2025</option><option>2024</option></select>
+        <select class="filter-select"><option>Todos departamentos</option><option>Comercial</option><option>Operações</option><option>Administrativo</option></select>
+        <div class="status-badge"><div class="status-dot"></div> Atualizado hoje</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="kpi-grid kpi-grid-5">
+        <div class="kpi-card cyan"><div class="kpi-header"><div class="kpi-icon cyan">👤</div><div class="kpi-trend up">↑ 8%</div></div><div class="kpi-value">127</div><div class="kpi-label">Total Colaboradores</div><div class="kpi-sub">CLT: 98 | PJ: 29</div></div>
+        <div class="kpi-card yellow"><div class="kpi-header"><div class="kpi-icon yellow">💸</div><div class="kpi-trend up">↑ 6%</div></div><div class="kpi-value">R$ 412k</div><div class="kpi-label">Folha Mensal</div><div class="kpi-sub">Encargos incl.: R$ 538k</div></div>
+        <div class="kpi-card red"><div class="kpi-header"><div class="kpi-icon red">🔁</div><div class="kpi-trend up">↓ 3pp</div></div><div class="kpi-value">14,2%</div><div class="kpi-label">Turnover Anual</div><div class="kpi-sub">vs 17,1% em 2024</div></div>
+        <div class="kpi-card orange"><div class="kpi-header"><div class="kpi-icon orange">📅</div><div class="kpi-trend up">↓ 0.5%</div></div><div class="kpi-value">3,8%</div><div class="kpi-label">Absenteísmo</div><div class="kpi-sub">vs 4,3% mês anterior</div></div>
+        <div class="kpi-card green"><div class="kpi-header"><div class="kpi-icon green">⭐</div><div class="kpi-trend up">↑ 4pp</div></div><div class="kpi-value">78/100</div><div class="kpi-label">eNPS (Engajamento)</div><div class="kpi-sub">Pesquisa de clima</div></div>
+      </div>
+
+      <div class="chart-row chart-row-71">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Evolução da Folha de Pagamento</div><div class="chart-subtitle">Custo mensal bruto + encargos em R$ mil</div></div></div>
+          <div class="chart-area"><canvas id="folhaEvol" height="260"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Colaboradores por Departamento</div><div class="chart-subtitle">Distribuição atual do headcount</div></div></div>
+          <div class="chart-area"><canvas id="deptChart" height="260"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Turnover — Admissões vs Demissões</div><div class="chart-subtitle">Movimentação mensal de pessoas</div></div></div>
+          <div class="chart-area"><canvas id="turnoverChart" height="240"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Faixas Salariais</div><div class="chart-subtitle">Distribuição dos colaboradores por faixa</div></div></div>
+          <div class="chart-area"><canvas id="salarialChart" height="240"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Absenteísmo Mensal (%)</div><div class="chart-subtitle">Faltas e afastamentos sobre total de horas</div></div></div>
+          <div class="chart-area"><canvas id="absentChart" height="220"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Distribuição por Gênero e Faixa Etária</div><div class="chart-subtitle">Composição demográfica do quadro</div></div></div>
+          <div class="chart-area"><canvas id="demoChart" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Tabela colaboradores -->
+      <div class="table-card">
+        <div class="table-header"><h3>📋 Colaboradores — Visão Geral</h3>
+          <select class="filter-select" style="font-size:0.78rem;padding:0.3rem 0.75rem"><option>Todos</option><option>CLT</option><option>PJ</option></select>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Colaborador</th><th>Cargo</th><th>Departamento</th><th>Tipo</th><th>Admissão</th><th>Salário</th><th>Status</th></tr></thead>
+            <tbody id="rh-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+Chart.defaults.color='#64748b';Chart.defaults.font.family='Inter,sans-serif';
+const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const tt={backgroundColor:'rgba(13,21,38,0.95)',borderColor:'rgba(0,212,255,0.2)',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',cornerRadius:8};
+
+// Folha
+const folha=[362,368,378,381,395,390,388,402,405,408,410,412];
+const encargos=folha.map(v=>Math.round(v*1.31));
+const fCtx=document.getElementById('folhaEvol').getContext('2d');
+const gF=fCtx.createLinearGradient(0,0,0,280);gF.addColorStop(0,'rgba(245,158,11,0.2)');gF.addColorStop(1,'rgba(245,158,11,0)');
+new Chart(fCtx,{type:'line',data:{labels:meses,datasets:[{label:'Custo Total (c/ encargos)',data:encargos,borderColor:'#f59e0b',backgroundColor:gF,fill:true,tension:0.45,pointBackgroundColor:'#f59e0b',pointRadius:4,pointHoverRadius:7},{label:'Folha Bruta',data:folha,borderColor:'rgba(0,212,255,0.7)',fill:false,tension:0.4,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: R$ ${c.parsed.y}k`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v+'k'}}}}});
+
+// Departamento
+const depts=['Comercial','Operações','Logística','Financeiro','TI','RH','Diretoria'];
+const headc=[32,28,24,18,12,8,5];
+const dCtx=document.getElementById('deptChart').getContext('2d');
+new Chart(dCtx,{type:'doughnut',data:{labels:depts,datasets:[{data:headc,backgroundColor:['rgba(0,212,255,0.85)','rgba(16,185,129,0.85)','rgba(139,92,246,0.85)','rgba(245,158,11,0.85)','rgba(249,115,22,0.85)','rgba(236,72,153,0.85)','rgba(59,130,246,0.85)'],borderColor:'#0d1526',borderWidth:3,hoverOffset:8}]},options:{responsive:true,cutout:'55%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',usePointStyle:true,pointStyleWidth:10,padding:10,font:{size:11}}},tooltip:{...tt,callbacks:{label:c=>` ${c.label}: ${c.parsed} colaboradores`}}}}});
+
+// Turnover
+const admissoes=[8,5,12,9,7,6,10,8,11,6,9,8];
+const demissoes=[6,4,8,7,5,4,7,6,8,5,6,5];
+const tvCtx=document.getElementById('turnoverChart').getContext('2d');
+new Chart(tvCtx,{type:'bar',data:{labels:meses,datasets:[{label:'Admissões',data:admissoes,backgroundColor:'rgba(16,185,129,0.75)',borderRadius:4,borderSkipped:false},{label:'Demissões',data:demissoes,backgroundColor:'rgba(239,68,68,0.65)',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// Salarial
+const faixas=['Até R$2k','R$2k-4k','R$4k-7k','R$7k-10k','R$10k-15k','Acima R$15k'];
+const faixaQ=[18,42,38,16,9,4];
+const sCtx=document.getElementById('salarialChart').getContext('2d');
+new Chart(sCtx,{type:'bar',data:{labels:faixas,datasets:[{label:'Colaboradores',data:faixaQ,backgroundColor:faixaQ.map((_,i)=>`rgba(0,212,255,${0.35+i*0.1})`),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y} colaboradores`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10.5}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// Absenteísmo
+const absent=[4.8,5.1,4.2,4.5,4.1,3.9,3.8,4.2,3.9,3.8,3.7,3.8];
+const aCtx=document.getElementById('absentChart').getContext('2d');
+const gA=aCtx.createLinearGradient(0,0,0,220);gA.addColorStop(0,'rgba(249,115,22,0.2)');gA.addColorStop(1,'rgba(249,115,22,0)');
+new Chart(aCtx,{type:'line',data:{labels:meses,datasets:[{label:'Absenteísmo %',data:absent,borderColor:'#f97316',backgroundColor:gA,fill:true,tension:0.5,pointBackgroundColor:'#f97316',pointRadius:4,pointHoverRadius:7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+'%'}}}}});
+
+// Demográfico
+const demoCtx=document.getElementById('demoChart').getContext('2d');
+const faixaEt=['18-24','25-34','35-44','45-54','55+'];
+new Chart(demoCtx,{type:'bar',data:{labels:faixaEt,datasets:[{label:'Masculino',data:[14,32,24,12,6],backgroundColor:'rgba(0,212,255,0.7)',borderRadius:4,borderSkipped:false},{label:'Feminino',data:[10,18,6,4,1],backgroundColor:'rgba(236,72,153,0.7)',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y} pessoas`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// Tabela
+const rhData=[
+  {nome:'Carlos Eduardo Silva',cargo:'Gerente Comercial',dept:'Comercial',tipo:'CLT',adm:'Mar/2020',sal:'R$ 12.500',st:'ativo'},
+  {nome:'Ana Paula Rodrigues',cargo:'Analista de BI',dept:'TI',tipo:'CLT',adm:'Jun/2022',sal:'R$ 8.800',st:'ativo'},
+  {nome:'Roberto Lima Santos',cargo:'Representante Vendas',dept:'Comercial',tipo:'CLT',adm:'Jan/2021',sal:'R$ 4.200',st:'ativo'},
+  {nome:'Fernanda Costa',cargo:'Supervisora de RH',dept:'RH',tipo:'CLT',adm:'Ago/2019',sal:'R$ 7.500',st:'ativo'},
+  {nome:'Marcos Vinicius',cargo:'Operador de Estoque',dept:'Operações',tipo:'CLT',adm:'Nov/2023',sal:'R$ 2.800',st:'ativo'},
+  {nome:'Julia Mendes',cargo:'Dev. Full-Stack',dept:'TI',tipo:'PJ',adm:'Fev/2024',sal:'R$ 18.000',st:'ativo'},
+  {nome:'Pedro Almeida',cargo:'Motorista Externo',dept:'Logística',tipo:'CLT',adm:'Set/2022',sal:'R$ 3.200',st:'ferias'},
+  {nome:'Rafaela Souza',cargo:'Analista Financeiro',dept:'Financeiro',tipo:'CLT',adm:'Abr/2021',sal:'R$ 6.400',st:'ativo'},
+];
+const stRH={ativo:'tag-green',ferias:'tag-cyan',afastado:'tag-yellow'};
+document.getElementById('rh-tbody').innerHTML=rhData.map(r=>`
+  <tr>
+    <td style="font-weight:600">${r.nome}</td>
+    <td>${r.cargo}</td>
+    <td><span class="tag tag-cyan">${r.dept}</span></td>
+    <td><span class="tag ${r.tipo==='CLT'?'tag-green':'tag-purple'}">${r.tipo}</span></td>
+    <td style="color:#64748b">${r.adm}</td>
+    <td style="font-weight:700">${r.sal}</td>
+    <td><span class="tag ${stRH[r.st]}">${r.st==='ativo'?'✓ Ativo':r.st==='ferias'?'🏖️ Férias':'🏥 Afastado'}</span></td>
+  </tr>`).join('');
+</script>
+</body>
+</html>

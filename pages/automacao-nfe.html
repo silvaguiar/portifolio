@@ -1,0 +1,265 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automação — Emissão NF-e | LP Intelligence</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <style>
+    .t-line{display:flex;align-items:flex-start;gap:0.5rem;animation:lineIn 0.3s ease backwards}
+    @keyframes lineIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+    .t-prompt{color:#00d4ff;flex-shrink:0}
+    .t-text{color:#94a3b8}.t-success{color:#10b981}.t-warning{color:#f59e0b}.t-error{color:#ef4444}.t-info{color:#8b5cf6}.t-data{color:#e2e8f0}
+    .cursor{display:inline-block;width:8px;height:14px;background:#00d4ff;animation:blink 1s step-end infinite;vertical-align:middle;margin-left:2px}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .terminal-card{background:#020812;border:1px solid rgba(0,212,255,0.2);border-radius:12px;overflow:hidden}
+    .terminal-header{background:#0d1526;padding:0.75rem 1rem;display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid rgba(0,212,255,0.1)}
+    .terminal-dots{display:flex;gap:0.4rem}
+    .terminal-dot{width:10px;height:10px;border-radius:50%}
+    .terminal-title{font-size:0.75rem;color:#64748b;margin-left:0.5rem;font-family:monospace}
+    .terminal-body{padding:1.25rem;min-height:280px;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.8;overflow-y:auto;max-height:320px}
+    .btn-run{background:linear-gradient(135deg,#00d4ff,#1a4aff);color:#050810;font-weight:700;font-size:0.9rem;padding:0.75rem 2rem;border-radius:10px;border:none;cursor:pointer;transition:all 0.3s ease;display:inline-flex;align-items:center;gap:0.5rem}
+    .btn-run:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,0.35)}
+    .btn-run:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+    .nfe-card{background:#020812;border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:1.5rem;font-family:monospace;font-size:0.82rem;line-height:1.7;display:none}
+    .nfe-card.show{display:block;animation:fadeIn 0.5s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .nfe-header{color:#10b981;font-weight:bold;margin-bottom:1rem;font-size:0.9rem}
+    .nfe-field{display:flex;gap:1rem;margin:0.2rem 0}
+    .nfe-key{color:#64748b;min-width:180px}
+    .nfe-val{color:#e2e8f0}
+    .nfe-hr{border:none;border-top:1px solid rgba(0,212,255,0.1);margin:0.75rem 0}
+    .step-item{display:flex;align-items:center;gap:1rem;padding:0.9rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;transition:all 0.4s ease;margin-bottom:0.75rem}
+    .step-item.done{border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.05)}
+    .step-item.running{border-color:rgba(0,212,255,0.4);background:rgba(0,212,255,0.05)}
+    .step-icon{font-size:1.2rem;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0}
+    .step-icon.done{background:rgba(16,185,129,0.12)}
+    .step-icon.running{background:rgba(0,212,255,0.12)}
+    .step-icon.pending{background:rgba(100,116,139,0.12)}
+    .step-name{font-size:0.875rem;font-weight:600;color:#e2e8f0;flex:1}
+    .step-detail{font-size:0.75rem;color:#64748b;margin-top:0.15rem}
+    .step-status{font-size:0.75rem;font-weight:700}
+    .step-status.done{color:#10b981}.step-status.running{color:#00d4ff}.step-status.pending{color:#64748b}
+    .auto-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+    @media(max-width:900px){.auto-layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html" class="active"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>🧾 Automação — Emissão em Lote NF-e</h2>
+        <p>Demonstração simulada de emissão automática</p>
+      </div>
+      <div class="topbar-right">
+        <div class="status-badge"><div class="status-dot"></div> SEFAZ Conectado</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem">
+        <div style="font-size:1.5rem">🧾</div>
+        <div style="flex:1">
+          <div style="font-weight:700;color:#e2e8f0;margin-bottom:0.25rem">Emissão Automática de NF-e em Lote</div>
+          <div style="font-size:0.85rem;color:#64748b">O robô busca pedidos aprovados no ERP, valida os dados fiscais, emite as NF-e na SEFAZ e envia o XML ao cliente — sem qualquer interação manual.</div>
+        </div>
+        <button class="btn-run" id="runBtn" onclick="runNFe()">🧾 Emitir Lote</button>
+      </div>
+
+      <!-- Pedidos para emitir -->
+      <div class="chart-card" style="margin-bottom:1.5rem;padding:0;overflow:hidden">
+        <div class="table-header"><h3>📋 Pedidos Aguardando Emissão (5 pendentes)</h3></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>CNPJ</th><th>Valor</th><th>Itens</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr id="nfe-row-1"><td><span style="color:#00d4ff;font-weight:600">#4892</span></td><td>Tech Solutions SA</td><td>12.345.678/0001-99</td><td style="font-weight:700">R$ 28.450,00</td><td>3 itens</td><td id="nfe-st-1"><span class="tag tag-yellow">⏳ Pendente</span></td></tr>
+              <tr id="nfe-row-2"><td><span style="color:#00d4ff;font-weight:600">#4891</span></td><td>Casa & Decoração Ltda</td><td>98.765.432/0001-10</td><td style="font-weight:700">R$ 12.800,00</td><td>2 itens</td><td id="nfe-st-2"><span class="tag tag-yellow">⏳ Pendente</span></td></tr>
+              <tr id="nfe-row-3"><td><span style="color:#00d4ff;font-weight:600">#4890</span></td><td>Escritórios Modernos</td><td>45.678.901/0001-55</td><td style="font-weight:700">R$ 45.200,00</td><td>7 itens</td><td id="nfe-st-3"><span class="tag tag-yellow">⏳ Pendente</span></td></tr>
+              <tr id="nfe-row-4"><td><span style="color:#00d4ff;font-weight:600">#4889</span></td><td>Grupo ABC Comércio</td><td>33.221.445/0001-02</td><td style="font-weight:700">R$ 8.900,00</td><td>1 item</td><td id="nfe-st-4"><span class="tag tag-yellow">⏳ Pendente</span></td></tr>
+              <tr id="nfe-row-5"><td><span style="color:#00d4ff;font-weight:600">#4888</span></td><td>Distribui Mais Ltda</td><td>77.889.003/0001-88</td><td style="font-weight:700">R$ 67.300,00</td><td>12 itens</td><td id="nfe-st-5"><span class="tag tag-yellow">⏳ Pendente</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="auto-layout">
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Progresso da Emissão</div>
+          <div id="stepList">
+            <div class="step-item" id="n1"><div class="step-icon pending">🔍</div><div><div class="step-name">Buscar pedidos aprovados</div><div class="step-detail">Consultando ERP</div></div><span class="step-status pending" id="ns1">Aguardando</span></div>
+            <div class="step-item" id="n2"><div class="step-icon pending">✅</div><div><div class="step-name">Validar dados fiscais</div><div class="step-detail">NCM, CFOP, alíquotas</div></div><span class="step-status pending" id="ns2">Aguardando</span></div>
+            <div class="step-item" id="n3"><div class="step-icon pending">📡</div><div><div class="step-name">Enviar à SEFAZ</div><div class="step-detail">Protocolo NF-e 4.0</div></div><span class="step-status pending" id="ns3">Aguardando</span></div>
+            <div class="step-item" id="n4"><div class="step-icon pending">🔑</div><div><div class="step-name">Receber autorização</div><div class="step-detail">Chave de acesso e protocolo</div></div><span class="step-status pending" id="ns4">Aguardando</span></div>
+            <div class="step-item" id="n5"><div class="step-icon pending">📧</div><div><div class="step-name">Enviar XML/DANFE ao cliente</div><div class="step-detail">E-mail automático</div></div><span class="step-status pending" id="ns5">Aguardando</span></div>
+            <div class="step-item" id="n6"><div class="step-icon pending">📂</div><div><div class="step-name">Arquivar no ERP e Drive</div><div class="step-detail">Backup fiscal automático</div></div><span class="step-status pending" id="ns6">Aguardando</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Log da SEFAZ</div>
+          <div class="terminal-card">
+            <div class="terminal-header">
+              <div class="terminal-dots">
+                <div class="terminal-dot" style="background:#ef4444"></div>
+                <div class="terminal-dot" style="background:#f59e0b"></div>
+                <div class="terminal-dot" style="background:#10b981"></div>
+              </div>
+              <span class="terminal-title">nfe-emitter v3.1.0 — sefaz_sp.py</span>
+            </div>
+            <div class="terminal-body" id="nfeTerm">
+              <div class="t-line"><span class="t-prompt">$</span><span class="t-text">Aguardando comando...<span class="cursor"></span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NF-e emitida simulada -->
+      <div class="nfe-card" id="nfeResult">
+        <div class="nfe-header">✅ NF-e Emitida com Sucesso — Última do Lote (#4888)</div>
+        <div class="nfe-field"><span class="nfe-key">Chave de Acesso:</span><span class="nfe-val" style="color:#00d4ff;word-break:break-all">3525 1232 1445 6700 0188 5500 1000 0048 8810 4128 7000</span></div>
+        <hr class="nfe-hr"/>
+        <div class="nfe-field"><span class="nfe-key">Emitente:</span><span class="nfe-val">Distribuidora Alpha Ltda — CNPJ: 05.489.923/0001-11</span></div>
+        <div class="nfe-field"><span class="nfe-key">Destinatário:</span><span class="nfe-val">Distribui Mais Ltda — CNPJ: 77.889.003/0001-88</span></div>
+        <div class="nfe-field"><span class="nfe-key">Natureza da Op.:</span><span class="nfe-val">Venda de Mercadorias — CFOP: 6.102</span></div>
+        <hr class="nfe-hr"/>
+        <div class="nfe-field"><span class="nfe-key">Valor dos Produtos:</span><span class="nfe-val">R$ 62.000,00</span></div>
+        <div class="nfe-field"><span class="nfe-key">ICMS (12%):</span><span class="nfe-val">R$ 7.440,00</span></div>
+        <div class="nfe-field"><span class="nfe-key">PIS (0,65%):</span><span class="nfe-val">R$ 403,00</span></div>
+        <div class="nfe-field"><span class="nfe-key">COFINS (3%):</span><span class="nfe-val">R$ 1.860,00</span></div>
+        <div class="nfe-field"><span class="nfe-key">Frete FOB:</span><span class="nfe-val">R$ 5.300,00</span></div>
+        <div class="nfe-field" style="margin-top:0.5rem"><span class="nfe-key" style="color:#e2e8f0;font-weight:700">VALOR TOTAL NF-e:</span><span class="nfe-val" style="color:#10b981;font-weight:700;font-size:1.1rem">R$ 67.300,00</span></div>
+        <hr class="nfe-hr"/>
+        <div class="nfe-field"><span class="nfe-key">Protocolo SEFAZ:</span><span class="nfe-val" style="color:#10b981">135250004879461 — AUTORIZADA em 12/12/2025 15:42:31</span></div>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap">
+          <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:0.75rem 1.25rem;font-size:0.82rem;color:#10b981;font-family:monospace">📥 XML baixado → nfe_67300_4888.xml</div>
+          <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:8px;padding:0.75rem 1.25rem;font-size:0.82rem;color:#00d4ff;font-family:monospace">📧 DANFE enviado → distribui@mais.com.br</div>
+          <div style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);border-radius:8px;padding:0.75rem 1.25rem;font-size:0.82rem;color:#8b5cf6;font-family:monospace">📂 Arquivado → ERP + Google Drive</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+const logs=[
+  [400,'info','$ Iniciando nfe-emitter v3.1.0'],
+  [700,'text','$ Conectando ao ERP (Totvs Protheus 12)...'],
+  [1100,'success','✓ ERP conectado'],
+  [1400,'warning','⟳ [1] Buscando pedidos com status APROVADO...'],
+  [1800,'data','$ Encontrados: 5 pedidos | Valor total: R$ 162.650,00'],
+  [2200,'success','✓ [1] 5 pedidos carregados'],
+  [2600,'warning','⟳ [2] Validando dados fiscais (NCM, CFOP, alíquotas)...'],
+  [3000,'text','$ Validando pedido #4892... OK'],
+  [3300,'text','$ Validando pedido #4891... OK'],
+  [3600,'text','$ Validando pedido #4890... OK'],
+  [3900,'text','$ Validando pedido #4889... OK'],
+  [4200,'text','$ Validando pedido #4888... OK'],
+  [4600,'success','✓ [2] Todos os dados fiscais válidos'],
+  [5000,'warning','⟳ [3] Conectando à SEFAZ-SP (ambiente produção)...'],
+  [5400,'text','$ Endpoint: https://nfe.fazenda.sp.gov.br/ws/NFeAutorizacao4.asmx'],
+  [5800,'success','✓ Conexão SSL estabelecida (TLS 1.3)'],
+  [6200,'warning','⟳ Enviando NF-e #4892 (lote 1/5)...'],
+  [6800,'success','✓ NF-e #4892 — AUTORIZADA (protocolo: 135250004879457)'],
+  [7200,'warning','⟳ Enviando NF-e #4891 (lote 2/5)...'],
+  [7800,'success','✓ NF-e #4891 — AUTORIZADA (protocolo: 135250004879458)'],
+  [8200,'warning','⟳ Enviando NF-e #4890 (lote 3/5)...'],
+  [8800,'success','✓ NF-e #4890 — AUTORIZADA (protocolo: 135250004879459)'],
+  [9200,'warning','⟳ Enviando NF-e #4889 (lote 4/5)...'],
+  [9800,'success','✓ NF-e #4889 — AUTORIZADA (protocolo: 135250004879460)'],
+  [10200,'warning','⟳ Enviando NF-e #4888 (lote 5/5)...'],
+  [10800,'success','✓ NF-e #4888 — AUTORIZADA (protocolo: 135250004879461)'],
+  [11200,'success','✓ [3+4] 5/5 NF-e autorizadas pela SEFAZ!'],
+  [11600,'warning','⟳ [5] Enviando XML e DANFE por e-mail...'],
+  [12200,'success','✓ E-mails enviados para 5 destinatários'],
+  [12600,'warning','⟳ [6] Arquivando no ERP e Google Drive...'],
+  [13200,'success','✓ XMLs arquivados com sucesso'],
+  [13500,'data','━━━━━ RESUMO ━━━━━'],
+  [13700,'data','$ NF-e emitidas: 5/5'],
+  [13900,'data','$ Valor total lote: R$ 162.650,00'],
+  [14100,'data','$ Tempo total: 00:34s'],
+  [14400,'success','✅ LOTE CONCLUÍDO COM SUCESSO!'],
+];
+
+const stepStart=[1400,2600,5000,6200,11600,12600];
+const stepDone=[2200,4600,6000,11200,12200,13200];
+const nfeRows=[
+  [6800,'<span class="tag tag-green">✓ NF-e Autorizada</span>'],
+  [7800,'<span class="tag tag-green">✓ NF-e Autorizada</span>'],
+  [8800,'<span class="tag tag-green">✓ NF-e Autorizada</span>'],
+  [9800,'<span class="tag tag-green">✓ NF-e Autorizada</span>'],
+  [10800,'<span class="tag tag-green">✓ NF-e Autorizada</span>'],
+];
+const cm={'text':'t-text','success':'t-success','warning':'t-warning','error':'t-error','info':'t-info','data':'t-data'};
+
+function runNFe(){
+  const btn=document.getElementById('runBtn');
+  btn.disabled=true;btn.innerHTML='⟳ Emitindo...';
+  document.getElementById('nfeResult').classList.remove('show');
+  const term=document.getElementById('nfeTerm');term.innerHTML='';
+  for(let i=1;i<=6;i++){
+    document.getElementById('n'+i).className='step-item';
+    document.getElementById('ns'+i).className='step-status pending';
+    document.getElementById('ns'+i).textContent='Aguardando';
+    document.getElementById('n'+i).querySelector('.step-icon').className='step-icon pending';
+  }
+  for(let i=1;i<=5;i++) document.getElementById('nfe-st-'+i).innerHTML='<span class="tag tag-yellow">⏳ Pendente</span>';
+
+  logs.forEach(([d,t,m])=>setTimeout(()=>{
+    const l=document.createElement('div');l.className='t-line';l.style.animationDelay='0ms';
+    l.innerHTML=`<span class="t-prompt">›</span><span class="${cm[t]}">${m}</span>`;
+    term.appendChild(l);term.scrollTop=term.scrollHeight;
+  },d));
+
+  stepStart.forEach((t,i)=>setTimeout(()=>{
+    const s=document.getElementById('n'+(i+1));const ss=document.getElementById('ns'+(i+1));const ic=s.querySelector('.step-icon');
+    s.className='step-item running';ss.className='step-status running';ss.textContent='Executando...';ic.className='step-icon running';
+  },t));
+
+  stepDone.forEach((t,i)=>setTimeout(()=>{
+    const s=document.getElementById('n'+(i+1));const ss=document.getElementById('ns'+(i+1));const ic=s.querySelector('.step-icon');
+    s.className='step-item done';ss.className='step-status done';ss.textContent='✓ Concluído';ic.className='step-icon done';
+  },t));
+
+  nfeRows.forEach(([t,html],i)=>setTimeout(()=>{
+    document.getElementById('nfe-st-'+(i+1)).innerHTML=html;
+  },t));
+
+  setTimeout(()=>{
+    btn.disabled=false;btn.innerHTML='🧾 Emitir Novamente';
+    document.getElementById('nfeResult').classList.add('show');
+    document.getElementById('nfeResult').scrollIntoView({behavior:'smooth',block:'start'});
+  },15000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BI Produção — Confecção de Vestuário | LP Intelligence</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .eff-bar { height:8px; border-radius:100px; background:rgba(255,255,255,0.06); overflow:hidden; margin-top:4px; }
+    .eff-fill { height:100%; border-radius:100px; transition: width 1s ease; }
+    .op-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; transition:var(--transition); }
+    .op-card:hover { border-color:var(--border-hover); transform:translateY(-2px); }
+    .op-avatar { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:700; flex-shrink:0; }
+    .op-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+    @media(max-width:1200px){ .op-grid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:600px){ .op-grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html" class="active"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>👗 BI de Produção — Confecção de Vestuário</h2>
+        <p>Confecções Alpha Moda Ltda — Dados simulados</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select" id="turnoFilter" onchange="atualizarTurno(this.value)">
+          <option value="geral">Todos os turnos</option>
+          <option value="manha">Turno Manhã</option>
+          <option value="tarde">Turno Tarde</option>
+          <option value="noite">Turno Noite</option>
+        </select>
+        <select class="filter-select">
+          <option>Abril/2025</option>
+          <option>Março/2025</option>
+          <option>Fevereiro/2025</option>
+        </select>
+        <div class="status-badge"><div class="status-dot"></div> Linha em operação</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- KPIs -->
+      <div class="kpi-grid kpi-grid-5">
+        <div class="kpi-card cyan">
+          <div class="kpi-header"><div class="kpi-icon cyan">👗</div><div class="kpi-trend up">↑ 9%</div></div>
+          <div class="kpi-value">4.287</div>
+          <div class="kpi-label">Peças Produzidas/Mês</div>
+          <div class="kpi-sub">Meta: 4.500 un. (95,3%)</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-header"><div class="kpi-icon green">⚡</div><div class="kpi-trend up">↑ 4pp</div></div>
+          <div class="kpi-value">87,4%</div>
+          <div class="kpi-label">Eficiência de Linha</div>
+          <div class="kpi-sub">Meta: 90% | vs 83,2% anterior</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-header"><div class="kpi-icon red">⚠️</div><div class="kpi-trend up">↓ 1,2pp</div></div>
+          <div class="kpi-value">2,8%</div>
+          <div class="kpi-label">Taxa de Defeito</div>
+          <div class="kpi-sub">51 peças com defeito</div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-header"><div class="kpi-icon yellow">💰</div><div class="kpi-trend up">↓ R$0,40</div></div>
+          <div class="kpi-value">R$ 18,74</div>
+          <div class="kpi-label">Custo/Peça (médio)</div>
+          <div class="kpi-sub">M.O. + insumos + overhead</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-header"><div class="kpi-icon purple">⏱️</div><div class="kpi-trend up">↓ 4min</div></div>
+          <div class="kpi-value">58 min</div>
+          <div class="kpi-label">Lead Time médio</div>
+          <div class="kpi-sub">Do corte à expedição</div>
+        </div>
+      </div>
+
+      <!-- Produção vs Meta + Eficiência por linha -->
+      <div class="chart-row chart-row-71">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div><div class="chart-title">Produção Diária vs Meta</div><div class="chart-subtitle">Peças produzidas por dia — Abril/2025</div></div>
+            <div class="chart-actions">
+              <button class="chart-btn active" onclick="trocarVisao('dia',this)">Diário</button>
+              <button class="chart-btn" onclick="trocarVisao('sem',this)">Semanal</button>
+            </div>
+          </div>
+          <div class="chart-area"><canvas id="producaoChart" height="260"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Eficiência por Linha</div><div class="chart-subtitle">% de aproveitamento da capacidade</div></div></div>
+          <div class="chart-area"><canvas id="eficienciaChart" height="260"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Peças por coleção + Defeitos por tipo -->
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Produção por Coleção / Produto</div><div class="chart-subtitle">Quantidade de peças por linha de produto</div></div></div>
+          <div class="chart-area"><canvas id="colecaoChart" height="240"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Defeitos por Tipo</div><div class="chart-subtitle">Classificação dos problemas de qualidade</div></div></div>
+          <div class="chart-area"><canvas id="defeitoChart" height="240"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Custo de produção + Mapa de calor por turno -->
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Custo de Produção Mensal</div><div class="chart-subtitle">Composição: matéria-prima, M.O. e overhead</div></div></div>
+          <div class="chart-area"><canvas id="custoChart" height="220"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Produção por Turno x Dia da Semana</div><div class="chart-subtitle">Média de peças — mapa de performance</div></div></div>
+          <div class="chart-area"><canvas id="turnoChart" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Lead time por etapa -->
+      <div class="chart-row chart-row-full">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Lead Time por Etapa do Processo</div><div class="chart-subtitle">Tempo médio (minutos) em cada fase da produção</div></div></div>
+          <div class="chart-area"><canvas id="leadChart" height="180"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Performance operadores -->
+      <div class="section-divider">👷 Performance das Operadoras</div>
+      <div class="op-grid" id="operadorasGrid"></div>
+
+      <!-- Tabela ordens de produção -->
+      <div class="table-card" style="margin-top:1.5rem">
+        <div class="table-header">
+          <h3>📋 Ordens de Produção — Abertas e Em Andamento</h3>
+          <select class="filter-select" style="font-size:0.78rem;padding:0.3rem 0.75rem">
+            <option>Todos os status</option><option>Em produção</option><option>Aguardando</option><option>Concluída</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>OP Nº</th><th>Referência</th><th>Coleção</th><th>Quantidade</th><th>Produzido</th><th>Progresso</th><th>Entrega</th><th>Status</th></tr></thead>
+            <tbody id="op-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+Chart.defaults.color='#64748b';Chart.defaults.font.family='Inter,sans-serif';
+const tt={backgroundColor:'rgba(13,21,38,0.95)',borderColor:'rgba(0,212,255,0.2)',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',cornerRadius:8};
+
+// ====== PRODUÇÃO DIÁRIA ======
+const dias = Array.from({length:13},(_, i)=>`${i+1}/Abr`);
+const prodDia = [198,215,182,225,241,198,205,237,218,224,246,203,190];
+const metaDia = Array(13).fill(207);
+
+const prodCtx = document.getElementById('producaoChart').getContext('2d');
+const gP = prodCtx.createLinearGradient(0,0,0,280);
+gP.addColorStop(0,'rgba(139,92,246,0.25)');gP.addColorStop(1,'rgba(139,92,246,0)');
+
+const prodChart = new Chart(prodCtx, {
+  type:'bar',
+  data:{
+    labels:dias,
+    datasets:[
+      { label:'Produzido', data:prodDia, backgroundColor:prodDia.map(v=>v>=207?'rgba(16,185,129,0.75)':'rgba(249,115,22,0.75)'), borderRadius:4, borderSkipped:false },
+      { label:'Meta', data:metaDia, type:'line', borderColor:'rgba(0,212,255,0.6)', borderDash:[5,4], fill:false, pointRadius:0 }
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y} peças`}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+' un.'}}}
+  }
+});
+
+function trocarVisao(v,btn){
+  document.querySelectorAll('.chart-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(v==='sem'){
+    prodChart.data.labels=['Sem 1','Sem 2','Sem 3','Sem 4'];
+    prodChart.data.datasets[0].data=[942,1054,1021,1015];
+    prodChart.data.datasets[1].data=[1035,1035,1035,1035];
+  } else {
+    prodChart.data.labels=dias;
+    prodChart.data.datasets[0].data=prodDia;
+    prodChart.data.datasets[1].data=metaDia;
+  }
+  prodChart.update();
+}
+
+// ====== EFICIÊNCIA POR LINHA ======
+const linhas=['Linha 1 — Camisetas','Linha 2 — Calças','Linha 3 — Vestidos','Linha 4 — Shorts','Linha 5 — Blusas'];
+const efics=[93,82,88,75,91];
+const efCtx=document.getElementById('eficienciaChart').getContext('2d');
+new Chart(efCtx,{
+  type:'bar',
+  data:{labels:linhas,datasets:[{label:'Eficiência %',data:efics,backgroundColor:efics.map(v=>v>=90?'rgba(16,185,129,0.8)':v>=80?'rgba(0,212,255,0.75)':'rgba(245,158,11,0.75)'),borderRadius:6,borderSkipped:false}]},
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` Eficiência: ${c.parsed.x}%`}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+'%'},max:105},y:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11}}}}
+  }
+});
+
+// ====== COLEÇÃO ======
+const colecoes=['Verão 2025','Inverno 2025','Básicos','Fitness','Jeans','Plus Size'];
+const qtdCol=[1284,742,638,412,285,198];
+const colCtx=document.getElementById('colecaoChart').getContext('2d');
+new Chart(colCtx,{
+  type:'bar',
+  data:{labels:colecoes,datasets:[{label:'Peças produzidas',data:qtdCol,backgroundColor:['rgba(139,92,246,0.8)','rgba(0,212,255,0.8)','rgba(16,185,129,0.8)','rgba(249,115,22,0.8)','rgba(59,130,246,0.8)','rgba(236,72,153,0.8)'],borderRadius:6,borderSkipped:false}]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y} peças`}}},
+    scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+' un.'}}}
+  }
+});
+
+// ====== DEFEITOS ======
+const defTypes=['Costura solta','Tecido manchado','Tamanho incorreto','Botão faltando','Zíper com defeito','Acabamento ruim','Outros'];
+const defQtd=[14,10,8,7,5,4,3];
+const defCtx=document.getElementById('defeitoChart').getContext('2d');
+new Chart(defCtx,{
+  type:'doughnut',
+  data:{labels:defTypes,datasets:[{data:defQtd,backgroundColor:['rgba(239,68,68,0.85)','rgba(249,115,22,0.85)','rgba(245,158,11,0.85)','rgba(139,92,246,0.85)','rgba(59,130,246,0.85)','rgba(0,212,255,0.85)','rgba(100,116,139,0.7)'],borderColor:'#0d1526',borderWidth:3,hoverOffset:8}]},
+  options:{responsive:true,cutout:'58%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',usePointStyle:true,pointStyleWidth:10,padding:10,font:{size:11}}},tooltip:{...tt,callbacks:{label:c=>` ${c.label}: ${c.parsed} peças`}}}}
+});
+
+// ====== CUSTO ======
+const meses3=['Jan','Fev','Mar','Abr'];
+const matPrima=[38200,41500,39800,43200];
+const maoObra=[28500,29000,28800,30200];
+const overhead=[12400,13100,12800,13500];
+const cusCtx=document.getElementById('custoChart').getContext('2d');
+new Chart(cusCtx,{
+  type:'bar',
+  data:{labels:meses3,datasets:[
+    {label:'Matéria-Prima',data:matPrima,backgroundColor:'rgba(0,212,255,0.75)',borderRadius:4,borderSkipped:false},
+    {label:'Mão de Obra',data:maoObra,backgroundColor:'rgba(139,92,246,0.75)',borderRadius:4,borderSkipped:false},
+    {label:'Overhead',data:overhead,backgroundColor:'rgba(249,115,22,0.65)',borderRadius:4,borderSkipped:false}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: R$ ${c.parsed.y.toLocaleString('pt-BR')}`}}},
+    scales:{x:{stacked:false,grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+Math.round(v/1000)+'k'}}}
+  }
+});
+
+// ====== TURNO MAPA ======
+const turCtx=document.getElementById('turnoChart').getContext('2d');
+const dias5=['Seg','Ter','Qua','Qui','Sex','Sáb'];
+const turnos=['Noite','Tarde','Manhã'];
+const turData=[
+  [145,152,148,156,143,82],
+  [198,205,212,198,189,95],
+  [210,225,218,230,215,105]
+];
+const turColors=['rgba(139,92,246,0.75)','rgba(0,212,255,0.75)','rgba(16,185,129,0.75)'];
+new Chart(turCtx,{
+  type:'bar',
+  data:{labels:dias5,datasets:turnos.map((t,i)=>({label:t,data:turData[i],backgroundColor:turColors[i],borderRadius:3,borderSkipped:false}))},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y} peças`}}},
+    scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}
+  }
+});
+
+// ====== LEAD TIME ======
+const etapas=['Desenvolvimento','Geração Molde','Encaixe/Risco','Corte','Costura','Acabamento','CQ / Revisão','Embalagem','Expedição'];
+const tempos=[480,90,45,62,180,35,28,20,18];
+const ldCtx=document.getElementById('leadChart').getContext('2d');
+new Chart(ldCtx,{
+  type:'bar',
+  data:{labels:etapas,datasets:[{label:'Tempo médio (min)',data:tempos,backgroundColor:tempos.map(v=>v>100?'rgba(249,115,22,0.75)':v>50?'rgba(0,212,255,0.75)':'rgba(16,185,129,0.75)'),borderRadius:5,borderSkipped:false}]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>{const h=Math.floor(c.parsed.y/60);const m=c.parsed.y%60;return ` ${h>0?h+'h ':''} ${m}min`;} }}},
+    scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+'min'}}}
+  }
+});
+
+// ====== OPERADORAS ======
+const ops=[
+  {nome:'Maria Silva',funcao:'Costureira',pcs:312,meta:300,eff:104,cor:'#10b981'},
+  {nome:'Ana Rodrigues',funcao:'Acabamento',pcs:298,meta:300,eff:99,cor:'#00d4ff'},
+  {nome:'Paula Ferreira',funcao:'Costureira',pcs:287,meta:300,eff:96,cor:'#00d4ff'},
+  {nome:'Joana Santos',funcao:'Corte',pcs:275,meta:280,eff:98,cor:'#00d4ff'},
+  {nome:'Rita Alves',funcao:'Costureira',pcs:254,meta:300,eff:85,cor:'#f59e0b'},
+  {nome:'Camila Costa',funcao:'Revisão/CQ',pcs:248,meta:260,eff:95,cor:'#00d4ff'},
+  {nome:'Lúcia Mendes',funcao:'Costureira',pcs:231,meta:300,eff:77,cor:'#f97316'},
+  {nome:'Débora Lima',funcao:'Embalagem',pcs:224,meta:250,eff:90,cor:'#10b981'},
+];
+const avatarColors=['#8b5cf6','#00d4ff','#10b981','#f59e0b','#f97316','#ec4899','#3b82f6','#22d3ee'];
+document.getElementById('operadorasGrid').innerHTML=ops.map((o,i)=>`
+  <div class="op-card">
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
+      <div class="op-avatar" style="background:${avatarColors[i]}22;color:${avatarColors[i]}">${o.nome.split(' ')[0][0]}${o.nome.split(' ')[1][0]}</div>
+      <div>
+        <div style="font-size:0.875rem;font-weight:600;color:#e2e8f0">${o.nome}</div>
+        <div style="font-size:0.72rem;color:#64748b">${o.funcao}</div>
+      </div>
+      <div class="kpi-trend ${o.eff>=100?'up':o.eff>=85?'up':'down'}" style="margin-left:auto;font-size:0.72rem">${o.eff>=100?'↑':''}${o.eff}%</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:0.3rem">
+      <span style="color:#64748b">Produzido</span>
+      <span style="font-weight:700;color:#e2e8f0">${o.pcs} / ${o.meta} peças</span>
+    </div>
+    <div class="eff-bar"><div class="eff-fill" style="width:${Math.min(o.eff,100)}%;background:${o.cor}"></div></div>
+  </div>`).join('');
+
+// ====== ORDENS DE PRODUÇÃO ======
+const ops2=[
+  {num:'OP-2025-042',ref:'CAM-001-BL',col:'Verão 2025',qtd:500,prod:487,pct:97,ent:'15/Abr',st:'producao'},
+  {num:'OP-2025-041',ref:'CAL-002-PR',col:'Básicos',qtd:200,prod:200,pct:100,ent:'12/Abr',st:'concluida'},
+  {num:'OP-2025-040',ref:'VES-003-FL',col:'Verão 2025',qtd:350,prod:210,pct:60,ent:'20/Abr',st:'producao'},
+  {num:'OP-2025-039',ref:'SHO-001-VJ',col:'Fitness',qtd:400,prod:400,pct:100,ent:'10/Abr',st:'concluida'},
+  {num:'OP-2025-038',ref:'BLU-005-RX',col:'Inverno 2025',qtd:600,prod:0,pct:0,ent:'30/Abr',st:'aguardando'},
+  {num:'OP-2025-037',ref:'JNS-002-AZ',col:'Jeans',qtd:250,prod:180,pct:72,ent:'22/Abr',st:'producao'},
+  {num:'OP-2025-036',ref:'PLU-001-GG',col:'Plus Size',qtd:150,prod:150,pct:100,ent:'08/Abr',st:'concluida'},
+  {num:'OP-2025-035',ref:'CAM-002-RS',col:'Verão 2025',qtd:450,prod:0,pct:0,ent:'28/Abr',st:'aguardando'},
+];
+const stProd={producao:'tag-cyan',concluida:'tag-green',aguardando:'tag-yellow'};
+const stLabel={producao:'⚙️ Em produção',concluida:'✓ Concluída',aguardando:'⏳ Aguardando'};
+document.getElementById('op-tbody').innerHTML=ops2.map(o=>`
+  <tr>
+    <td><span style="color:#00d4ff;font-weight:600;font-size:0.8rem">${o.num}</span></td>
+    <td style="font-family:monospace;font-size:0.82rem">${o.ref}</td>
+    <td><span class="tag tag-purple" style="font-size:0.72rem">${o.col}</span></td>
+    <td>${o.qtd} un.</td>
+    <td style="font-weight:600;color:#e2e8f0">${o.prod} un.</td>
+    <td style="min-width:120px">
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${o.pct}%;background:${o.pct===100?'#10b981':o.pct>50?'#00d4ff':'#f59e0b'}"></div></div>
+        <span style="font-size:0.72rem;font-weight:600;color:#e2e8f0;width:30px">${o.pct}%</span>
+      </div>
+    </td>
+    <td style="color:#64748b">${o.ent}</td>
+    <td><span class="tag ${stProd[o.st]}">${stLabel[o.st]}</span></td>
+  </tr>`).join('');
+
+function atualizarTurno(v) {}
+</script>
+</body>
+</html>

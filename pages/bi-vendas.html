@@ -1,0 +1,145 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Vendas — LP Intelligence BI</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html" class="active"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>📈 Dashboard de Vendas</h2>
+        <p>Distribuidora Alpha Ltda — Dados simulados</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select"><option>Ano 2025</option><option>2024</option></select>
+        <div class="status-badge"><div class="status-dot"></div> Atualizado hoje</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+      <div class="kpi-grid kpi-grid-5">
+        <div class="kpi-card green"><div class="kpi-header"><div class="kpi-icon green">💵</div><div class="kpi-trend up">↑ 22%</div></div><div class="kpi-value">R$ 2,84M</div><div class="kpi-label">Faturamento (ano)</div><div class="kpi-sub">Meta: R$ 3,0M</div></div>
+        <div class="kpi-card cyan"><div class="kpi-header"><div class="kpi-icon cyan">🛒</div><div class="kpi-trend up">↑ 14%</div></div><div class="kpi-value">1.847</div><div class="kpi-label">Pedidos no período</div><div class="kpi-sub">Média diária: 7,2</div></div>
+        <div class="kpi-card yellow"><div class="kpi-header"><div class="kpi-icon yellow">🎯</div><div class="kpi-trend up">↑ 5%</div></div><div class="kpi-value">R$ 1.538</div><div class="kpi-label">Ticket Médio</div><div class="kpi-sub">vs R$ 1.463 anterior</div></div>
+        <div class="kpi-card purple"><div class="kpi-header"><div class="kpi-icon purple">📊</div><div class="kpi-trend up">↑ 3pp</div></div><div class="kpi-value">94,7%</div><div class="kpi-label">Meta Atingida</div><div class="kpi-sub">Faltam R$ 163k</div></div>
+        <div class="kpi-card orange"><div class="kpi-header"><div class="kpi-icon orange">🔄</div><div class="kpi-trend up">↑ 8%</div></div><div class="kpi-value">68,3%</div><div class="kpi-label">Taxa de Recompra</div><div class="kpi-sub">Clientes ativos: 312</div></div>
+      </div>
+
+      <div class="chart-row chart-row-71">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Evolução de Vendas vs Meta</div><div class="chart-subtitle">Faturamento mensal em R$ mil</div></div></div>
+          <div class="chart-area"><canvas id="evolucaoChart" height="260"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Meta por Vendedor</div><div class="chart-subtitle">% atingido sobre meta individual</div></div></div>
+          <div class="chart-area"><canvas id="metaVendChart" height="260"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Vendas por Vendedor</div><div class="chart-subtitle">Faturamento total no período</div></div></div>
+          <div class="chart-area"><canvas id="vendedorChart" height="250"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Vendas por Categoria</div><div class="chart-subtitle">Participação por linha de produto</div></div></div>
+          <div class="chart-area"><canvas id="categoriaChart" height="250"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Pedidos por Dia da Semana</div><div class="chart-subtitle">Distribuição do volume semanal</div></div></div>
+          <div class="chart-area"><canvas id="semanaChart" height="220"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Comparativo Anual 2025 vs 2024</div><div class="chart-subtitle">Evolução em R$ mil</div></div></div>
+          <div class="chart-area"><canvas id="comparativoChart" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-17">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">🏆 Top 10 Produtos</div><div class="chart-subtitle">Por faturamento no período</div></div></div>
+          <div id="rankProdutos" class="rank-list" style="padding:0.5rem 0"></div>
+        </div>
+        <div class="chart-card" style="overflow:hidden;padding:0">
+          <div class="table-header"><h3>📋 Últimos Pedidos</h3></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Nº Pedido</th><th>Cliente</th><th>Vendedor</th><th>Valor</th><th>Status</th></tr></thead>
+              <tbody id="pedidos-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+Chart.defaults.color='#64748b';Chart.defaults.font.family='Inter,sans-serif';
+const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const v25=[198,215,232,248,268,235,242,285,261,274,290,292];
+const meta=[220,220,240,240,260,260,250,280,270,280,300,280];
+const v24=[162,178,195,210,225,198,204,240,218,231,248,247];
+const tt={backgroundColor:'rgba(13,21,38,0.95)',borderColor:'rgba(0,212,255,0.2)',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',cornerRadius:8};
+
+const e1=document.getElementById('evolucaoChart').getContext('2d');
+const g1=e1.createLinearGradient(0,0,0,300);g1.addColorStop(0,'rgba(16,185,129,0.25)');g1.addColorStop(1,'rgba(16,185,129,0)');
+new Chart(e1,{type:'line',data:{labels:meses,datasets:[{label:'Vendas 2025',data:v25,borderColor:'#10b981',backgroundColor:g1,fill:true,tension:0.45,pointBackgroundColor:'#10b981',pointRadius:4,pointHoverRadius:7},{label:'Meta',data:meta,borderColor:'rgba(245,158,11,0.7)',borderDash:[6,4],fill:false,tension:0.4,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: R$ ${c.parsed.y}k`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v+'k'}}}}});
+
+const vendedores=['Carlos','Ana','Roberto','Fernanda','Marcos'];
+const metaAting=[112,98,105,87,76];
+new Chart(document.getElementById('metaVendChart').getContext('2d'),{type:'bar',data:{labels:vendedores,datasets:[{label:'% Meta',data:metaAting,backgroundColor:metaAting.map(v=>v>=100?'rgba(16,185,129,0.75)':v>=90?'rgba(0,212,255,0.75)':'rgba(245,158,11,0.75)'),borderRadius:6,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.x}% da meta`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+'%'},max:130},y:{grid:{display:false},ticks:{color:'#94a3b8'}}}}});
+
+new Chart(document.getElementById('vendedorChart').getContext('2d'),{type:'bar',data:{labels:vendedores,datasets:[{label:'Faturamento',data:[684,598,521,412,378],backgroundColor:['rgba(0,212,255,0.75)','rgba(16,185,129,0.75)','rgba(139,92,246,0.75)','rgba(249,115,22,0.75)','rgba(245,158,11,0.75)'],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` R$ ${c.parsed.y}k`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v+'k'}}}}});
+
+new Chart(document.getElementById('categoriaChart').getContext('2d'),{type:'doughnut',data:{labels:['Eletrônicos','Móveis','Vestuário','Alimentos','Ferramentas','Outros'],datasets:[{data:[38,24,16,12,7,3],backgroundColor:['rgba(0,212,255,0.8)','rgba(16,185,129,0.8)','rgba(139,92,246,0.8)','rgba(245,158,11,0.8)','rgba(249,115,22,0.8)','rgba(100,116,139,0.8)'],borderColor:'#0d1526',borderWidth:3,hoverOffset:8}]},options:{responsive:true,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',usePointStyle:true,pointStyleWidth:10,padding:12,font:{size:11}}},tooltip:{...tt,callbacks:{label:c=>` ${c.label}: ${c.parsed}%`}}}}});
+
+const pedDia=[42,285,312,298,321,275,98];
+new Chart(document.getElementById('semanaChart').getContext('2d'),{type:'bar',data:{labels:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],datasets:[{label:'Pedidos',data:pedDia,backgroundColor:pedDia.map(v=>`rgba(0,212,255,${0.2+v/321*0.7})`),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y} pedidos`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+new Chart(document.getElementById('comparativoChart').getContext('2d'),{type:'line',data:{labels:meses,datasets:[{label:'2025',data:v25,borderColor:'#10b981',fill:false,tension:0.45,pointRadius:3},{label:'2024',data:v24,borderColor:'rgba(100,116,139,0.6)',borderDash:[4,3],fill:false,tension:0.4,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: R$ ${c.parsed.y}k`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v+'k'}}}}});
+
+const prods=[{n:'Notebook Dell Inspiron 15',v:'R$ 284.500',p:100},{n:'Cadeira Presidente Executive',v:'R$ 198.200',p:70},{n:'Monitor LG 27" 4K',v:'R$ 175.800',p:62},{n:'Smartphone Samsung S24',v:'R$ 162.400',p:57},{n:'Mesa de Escritório L',v:'R$ 148.900',p:52},{n:'Impressora HP LaserJet',v:'R$ 124.500',p:44},{n:'Sofá 3 Lugares Veludo',v:'R$ 98.700',p:35},{n:'Kit Ferramenta Bosch',v:'R$ 87.200',p:31},{n:'Smart TV 55" Samsung',v:'R$ 76.400',p:27},{n:'Rack TV com Painel',v:'R$ 65.100',p:23}];
+document.getElementById('rankProdutos').innerHTML=prods.map((p,i)=>`<div class="rank-item"><div class="rank-num">${i+1}</div><div class="rank-info"><div class="rank-name">${p.n}</div><div class="progress-bar"><div class="progress-fill" style="width:${p.p}%;background:linear-gradient(90deg,#00d4ff,#1a4aff)"></div></div></div><div class="rank-value" style="font-size:0.8rem;flex-shrink:0">${p.v}</div></div>`).join('');
+
+const pedidos=[{num:'#4892',cli:'Tech Solutions SA',vend:'Carlos',val:'R$ 28.450',st:'aprovado'},{num:'#4891',cli:'Casa & Decoração',vend:'Ana',val:'R$ 12.800',st:'aprovado'},{num:'#4890',cli:'Escritórios Modernos',vend:'Roberto',val:'R$ 45.200',st:'entregue'},{num:'#4889',cli:'Grupo ABC Comércio',vend:'Fernanda',val:'R$ 8.900',st:'pendente'},{num:'#4888',cli:'Distribui Mais Ltda',vend:'Carlos',val:'R$ 67.300',st:'aprovado'},{num:'#4887',cli:'Office Prime',vend:'Marcos',val:'R$ 15.600',st:'entregue'},{num:'#4886',cli:'MegaStore Centro',vend:'Ana',val:'R$ 31.200',st:'aprovado'}];
+const stMap={aprovado:'tag-green',entregue:'tag-cyan',pendente:'tag-yellow',cancelado:'tag-red'};
+document.getElementById('pedidos-tbody').innerHTML=pedidos.map(p=>`<tr><td><span style="color:#00d4ff;font-weight:600">${p.num}</span></td><td>${p.cli}</td><td>${p.vend}</td><td style="font-weight:700">${p.val}</td><td><span class="tag ${stMap[p.st]}">${p.st}</span></td></tr>`).join('');
+</script>
+</body>
+</html>

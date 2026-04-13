@@ -1,0 +1,305 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automação — Extrato Bancário | LP Intelligence</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <style>
+    .auto-layout { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem; }
+    .terminal-card { background:#020812; border:1px solid rgba(0,212,255,0.2); border-radius:12px; overflow:hidden; }
+    .terminal-header { background:#0d1526; padding:0.75rem 1rem; display:flex; align-items:center; gap:0.5rem; border-bottom:1px solid rgba(0,212,255,0.1); }
+    .terminal-dots { display:flex; gap:0.4rem; }
+    .terminal-dot { width:10px; height:10px; border-radius:50%; }
+    .terminal-title { font-size:0.75rem; color:#64748b; margin-left:0.5rem; font-family:monospace; }
+    .terminal-body { padding:1.25rem; min-height:340px; font-family:'Courier New',monospace; font-size:0.82rem; line-height:1.8; overflow-y:auto; max-height:380px; }
+    .t-line { display:flex; align-items:flex-start; gap:0.5rem; animation:lineIn 0.3s ease backwards; }
+    @keyframes lineIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+    .t-prompt { color:#00d4ff; flex-shrink:0; }
+    .t-text { color:#94a3b8; }
+    .t-success { color:#10b981; }
+    .t-warning { color:#f59e0b; }
+    .t-error { color:#ef4444; }
+    .t-info { color:#8b5cf6; }
+    .t-data { color:#e2e8f0; }
+    .cursor { display:inline-block; width:8px; height:14px; background:#00d4ff; animation:blink 1s step-end infinite; vertical-align:middle; margin-left:2px; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .step-list { display:flex; flex-direction:column; gap:0.75rem; }
+    .step-item { display:flex; align-items:center; gap:1rem; padding:0.9rem 1.25rem; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; transition:all 0.4s ease; }
+    .step-item.done { border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.05); }
+    .step-item.running { border-color:rgba(0,212,255,0.4); background:rgba(0,212,255,0.05); }
+    .step-item.error { border-color:rgba(239,68,68,0.3); }
+    .step-icon { font-size:1.2rem; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:8px; flex-shrink:0; }
+    .step-icon.done { background:rgba(16,185,129,0.12); }
+    .step-icon.running { background:rgba(0,212,255,0.12); }
+    .step-icon.pending { background:rgba(100,116,139,0.12); }
+    .step-name { font-size:0.875rem; font-weight:600; color:#e2e8f0; flex:1; }
+    .step-detail { font-size:0.75rem; color:#64748b; margin-top:0.15rem; }
+    .step-status { font-size:0.75rem; font-weight:700; }
+    .step-status.done { color:#10b981; }
+    .step-status.running { color:#00d4ff; }
+    .step-status.pending { color:#64748b; }
+    .step-time { font-size:0.72rem; color:#64748b; white-space:nowrap; }
+    .progress-ring { position:relative; width:32px; height:32px; }
+    .spin { animation:spin 1s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .btn-run { background:linear-gradient(135deg,#00d4ff,#1a4aff); color:#050810; font-weight:700; font-size:0.9rem; padding:0.75rem 2rem; border-radius:10px; border:none; cursor:pointer; transition:all 0.3s ease; display:flex; align-items:center; gap:0.5rem; }
+    .btn-run:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,255,0.35); }
+    .btn-run:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:none; }
+    .result-card { background:var(--bg-card); border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:1.5rem; display:none; }
+    .result-card.show { display:block; animation:fadeIn 0.5s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+    @media(max-width:900px){ .auto-layout{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html" class="active"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>🤖 Automação — Extrato Bancário</h2>
+        <p>Demonstração simulada de robô RPA</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select"><option>Banco Bradesco</option><option>Banco Itaú</option><option>Banco do Brasil</option></select>
+        <div class="status-badge"><div class="status-dot"></div> Pronto para executar</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- Info banner -->
+      <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem">
+        <div style="font-size:1.5rem">💡</div>
+        <div>
+          <div style="font-weight:700;color:#e2e8f0;margin-bottom:0.25rem">Demonstração de Automação RPA</div>
+          <div style="font-size:0.85rem;color:#64748b">Clique em <strong style="color:#00d4ff">Executar Robô</strong> para ver na prática como automatizamos o download, processamento e exportação do extrato bancário. Tudo simulado para demonstração.</div>
+        </div>
+        <button class="btn-run" id="runBtn" onclick="runAutomation()">
+          ▶ Executar Robô
+        </button>
+      </div>
+
+      <div class="auto-layout">
+        <!-- Steps -->
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Etapas do Processo</div>
+          <div class="step-list" id="stepList">
+            <div class="step-item" id="s1"><div class="step-icon pending">🌐</div><div><div class="step-name">Conectar ao Internet Banking</div><div class="step-detail">Acessando portal seguro do banco</div></div><span class="step-status pending" id="ss1">Aguardando</span></div>
+            <div class="step-item" id="s2"><div class="step-icon pending">🔐</div><div><div class="step-name">Autenticação com Token</div><div class="step-detail">Validando credenciais e 2FA</div></div><span class="step-status pending" id="ss2">Aguardando</span></div>
+            <div class="step-item" id="s3"><div class="step-icon pending">📥</div><div><div class="step-name">Baixar Extrato (PDF/OFX)</div><div class="step-detail">Selecionando período e exportando</div></div><span class="step-status pending" id="ss3">Aguardando</span></div>
+            <div class="step-item" id="s4"><div class="step-icon pending">⚙️</div><div><div class="step-name">Processar e Categorizar</div><div class="step-detail">IA classificando cada transação</div></div><span class="step-status pending" id="ss4">Aguardando</span></div>
+            <div class="step-item" id="s5"><div class="step-icon pending">🔗</div><div><div class="step-name">Conciliar com ERP</div><div class="step-detail">Cruzando lançamentos no sistema</div></div><span class="step-status pending" id="ss5">Aguardando</span></div>
+            <div class="step-item" id="s6"><div class="step-icon pending">📊</div><div><div class="step-name">Exportar para Excel/ERP</div><div class="step-detail">Gerando relatório final</div></div><span class="step-status pending" id="ss6">Aguardando</span></div>
+            <div class="step-item" id="s7"><div class="step-icon pending">📧</div><div><div class="step-name">Enviar por E-mail/WhatsApp</div><div class="step-detail">Notificando gestor automaticamente</div></div><span class="step-status pending" id="ss7">Aguardando</span></div>
+          </div>
+        </div>
+
+        <!-- Terminal -->
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Log de Execução</div>
+          <div class="terminal-card">
+            <div class="terminal-header">
+              <div class="terminal-dots">
+                <div class="terminal-dot" style="background:#ef4444"></div>
+                <div class="terminal-dot" style="background:#f59e0b"></div>
+                <div class="terminal-dot" style="background:#10b981"></div>
+              </div>
+              <span class="terminal-title">lp-rpa-agent v2.4.1 — extrato_bancario.py</span>
+            </div>
+            <div class="terminal-body" id="termBody">
+              <div class="t-line"><span class="t-prompt">$</span><span class="t-text">Aguardando execução...</span></div>
+              <div class="t-line"><span class="t-prompt">$</span><span class="t-text">Clique em "Executar Robô" para iniciar<span class="cursor"></span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resultado -->
+      <div class="result-card" id="resultCard">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+          <div>
+            <div style="font-size:1rem;font-weight:700;color:#10b981">✅ Extrato Processado com Sucesso!</div>
+            <div style="font-size:0.82rem;color:#64748b;margin-top:0.25rem">247 transações encontradas · 3 não conciliadas · Exportado em 00:42s</div>
+          </div>
+          <button class="btn-run" style="font-size:0.82rem;padding:0.6rem 1.25rem;background:linear-gradient(135deg,#10b981,#059669)" onclick="downloadSimulado()">
+            ⬇ Baixar Excel (simulado)
+          </button>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Data</th><th>Descrição</th><th>Categoria (IA)</th><th>Tipo</th><th>Valor</th><th>Conciliado</th></tr></thead>
+            <tbody id="extrato-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const extratoData=[
+  {data:'12/12',desc:'PIX RECEBIDO - TECH SOLUTIONS SA',cat:'Receita de Vendas',tipo:'C',val:'+R$ 28.450,00',ok:true},
+  {data:'12/12',desc:'TED ENVIADO - FORNECEDOR XYZ',cat:'Compra de Mercadoria',tipo:'D',val:'-R$ 18.200,00',ok:true},
+  {data:'11/12',desc:'BOLETO ENERGIA COPEL',cat:'Despesa Operacional',tipo:'D',val:'-R$ 3.847,00',ok:true},
+  {data:'11/12',desc:'PIX RECEBIDO - ANA COMERCIO',cat:'Receita de Vendas',tipo:'C',val:'+R$ 8.900,00',ok:true},
+  {data:'10/12',desc:'PAGTO FOLHA NOVEMBRO',cat:'Folha de Pagamento',tipo:'D',val:'-R$ 32.500,00',ok:true},
+  {data:'10/12',desc:'DARF 1100 - IRPJ',cat:'Impostos',tipo:'D',val:'-R$ 12.400,00',ok:true},
+  {data:'09/12',desc:'PIX RECEBIDO - GRUPO ABC',cat:'Receita de Vendas',tipo:'C',val:'+R$ 45.200,00',ok:true},
+  {data:'09/12',desc:'TARIFA MANUTENCAO CONTA',cat:'Despesa Bancária',tipo:'D',val:'-R$ 89,90',ok:false},
+  {data:'08/12',desc:'PIX RECEBIDO - DESCONHECIDO 1234',cat:'Outros (verificar)',tipo:'C',val:'+R$ 5.000,00',ok:false},
+  {data:'08/12',desc:'ALUGUEL GALPAO DEZEMBRO',cat:'Despesa Operacional',tipo:'D',val:'-R$ 8.500,00',ok:true},
+];
+
+const logs = [
+  [300,  'info',    '$ Iniciando lp-rpa-agent v2.4.1'],
+  [600,  'text',    '$ Carregando configurações: banco=Bradesco, conta=****8421'],
+  [900,  'text',    '$ Período selecionado: 01/12/2025 a 12/12/2025'],
+  [1200, 'warning', '⟳ [1/7] Abrindo navegador headless (Chrome)...'],
+  [1700, 'success', '✓ Navegador iniciado em modo stealth'],
+  [2000, 'warning', '⟳ Navegando para: https://banco.bradesco/'],
+  [2400, 'success', '✓ [1/7] Portal carregado com sucesso (1.2s)'],
+  [2800, 'warning', '⟳ [2/7] Inserindo credenciais...'],
+  [3200, 'text',    '$ Usuário: ****.****@empresa.com.br'],
+  [3600, 'text',    '$ Token 2FA: ******'],
+  [4100, 'success', '✓ [2/7] Autenticado com sucesso!'],
+  [4500, 'warning', '⟳ [3/7] Acessando área de extrato...'],
+  [5000, 'text',    '$ Selecionando: Conta Corrente 8421-7'],
+  [5400, 'text',    '$ Período: últimos 12 dias'],
+  [5900, 'warning', '⟳ Iniciando download do arquivo OFX...'],
+  [6500, 'success', '✓ [3/7] Extrato baixado: extrato_bradesco_12122025.ofx (247 transações, 48KB)'],
+  [6900, 'warning', '⟳ [4/7] Processando e categorizando com IA...'],
+  [7300, 'text',    '$ Analisando 247 transações...'],
+  [7700, 'text',    '$ Detectadas: 142 créditos | 105 débitos'],
+  [8100, 'text',    '$ Categorias identificadas: 8 tipos'],
+  [8600, 'success', '✓ [4/7] Categorização concluída (245/247 = 99,2% de acurácia)'],
+  [9000, 'warning', '⟳ [5/7] Conciliando com ERP (Totvs Protheus)...'],
+  [9500, 'text',    '$ Comparando: 247 transações bancárias vs 244 no ERP'],
+  [10000,'warning', '⚠ 3 transações sem correspondência no ERP — marcadas para revisão'],
+  [10500,'success', '✓ [5/7] Conciliação: 244/247 (98,8%)'],
+  [11000,'warning', '⟳ [6/7] Gerando planilha Excel...'],
+  [11500,'text',    '$ Exportando: extrato_processado_12122025.xlsx'],
+  [12000,'success', '✓ [6/7] Excel gerado com sucesso (3 abas: Extrato, Categorias, Conciliação)'],
+  [12400,'warning', '⟳ [7/7] Enviando notificações...'],
+  [12800,'text',    '$ E-mail enviado para: gestor@empresa.com.br'],
+  [13200,'text',    '$ WhatsApp enviado para: +55 (11) 9****-****'],
+  [13700,'success', '✓ [7/7] Notificações enviadas!'],
+  [14000,'data',    '━━━━━ RESUMO DA EXECUÇÃO ━━━━━'],
+  [14200,'data',    '$ Tempo total: 00:42s'],
+  [14400,'data',    '$ Transações processadas: 247'],
+  [14600,'data',    '$ Taxa de acurácia IA: 99,2%'],
+  [14800,'data',    '$ Conciliadas no ERP: 244/247'],
+  [15000,'success', '✅ PROCESSO CONCLUÍDO COM SUCESSO!'],
+];
+
+const stepDone  = [1500,4000,6500,8600,10500,12000,13700];
+const stepStart = [1200,2800,4500,6900,9000,11000,12400];
+
+function runAutomation() {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.innerHTML = '⟳ Executando...';
+  document.getElementById('resultCard').classList.remove('show');
+  const term = document.getElementById('termBody');
+  term.innerHTML = '';
+
+  // Reset steps
+  for(let i=1;i<=7;i++){
+    document.getElementById('s'+i).className='step-item';
+    document.getElementById('ss'+i).className='step-status pending';
+    document.getElementById('ss'+i).textContent='Aguardando';
+    document.getElementById('s'+i).querySelector('.step-icon').className='step-icon pending';
+  }
+
+  const colorMap={ text:'t-text', success:'t-success', warning:'t-warning', error:'t-error', info:'t-info', data:'t-data' };
+
+  logs.forEach(([delay, type, msg], idx) => {
+    setTimeout(() => {
+      const line = document.createElement('div');
+      line.className = 't-line';
+      line.style.animationDelay = '0ms';
+      line.innerHTML = `<span class="t-prompt">›</span><span class="${colorMap[type]}">${msg}</span>`;
+      term.appendChild(line);
+      term.scrollTop = term.scrollHeight;
+    }, delay);
+  });
+
+  stepStart.forEach((t,i) => {
+    setTimeout(() => {
+      const s = document.getElementById('s'+(i+1));
+      const ss = document.getElementById('ss'+(i+1));
+      const ic = s.querySelector('.step-icon');
+      s.className='step-item running';
+      ss.className='step-status running';
+      ss.textContent='Executando...';
+      ic.className='step-icon running';
+    }, t);
+  });
+
+  stepDone.forEach((t,i) => {
+    setTimeout(() => {
+      const s = document.getElementById('s'+(i+1));
+      const ss = document.getElementById('ss'+(i+1));
+      const ic = s.querySelector('.step-icon');
+      s.className='step-item done';
+      ss.className='step-status done';
+      ss.textContent='✓ Concluído';
+      ic.className='step-icon done';
+    }, t);
+  });
+
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = '▶ Executar Novamente';
+    const rc = document.getElementById('resultCard');
+    rc.classList.add('show');
+    rc.scrollIntoView({behavior:'smooth',block:'start'});
+    document.getElementById('extrato-tbody').innerHTML = extratoData.map(e=>`
+      <tr>
+        <td>${e.data}</td>
+        <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.desc}</td>
+        <td><span class="tag tag-cyan" style="font-size:0.72rem">${e.cat}</span></td>
+        <td><span class="tag ${e.tipo==='C'?'tag-green':'tag-red'}">${e.tipo==='C'?'↑ Crédito':'↓ Débito'}</span></td>
+        <td style="font-weight:700;color:${e.tipo==='C'?'#10b981':'#ef4444'};font-variant-numeric:tabular-nums">${e.val}</td>
+        <td>${e.ok?'<span class="tag tag-green">✓ Sim</span>':'<span class="tag tag-yellow">⚠ Revisar</span>'}</td>
+      </tr>`).join('');
+  }, 15500);
+}
+
+function downloadSimulado() {
+  const btn = event.target;
+  btn.textContent='✓ Download simulado!';
+  setTimeout(()=>{ btn.innerHTML='⬇ Baixar Excel (simulado)'; }, 2000);
+}
+</script>
+</body>
+</html>

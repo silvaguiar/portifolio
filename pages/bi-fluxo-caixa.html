@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxo de Caixa — LP Intelligence BI</title>
+  <meta name="description" content="Dashboard de Fluxo de Caixa com entradas, saídas, saldo acumulado e análise de categorias." />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo">
+      <span class="lp">LP</span>
+      <span class="intel">Intelligence</span>
+    </a>
+
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html" class="active"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="../index.html"><span>←</span> Voltar ao Portfólio</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>💰 Fluxo de Caixa</h2>
+        <p>Distribuidora Alpha Ltda — Dados simulados</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select" id="periodFilter" onchange="updatePeriod()">
+          <option value="6">Últimos 6 meses</option>
+          <option value="12" selected>Últimos 12 meses</option>
+          <option value="3">Último trimestre</option>
+        </select>
+        <div class="status-badge"><div class="status-dot"></div> Atualizado hoje</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- KPIs -->
+      <div class="kpi-grid kpi-grid-4">
+        <div class="kpi-card cyan">
+          <div class="kpi-header">
+            <div class="kpi-icon cyan">💰</div>
+            <div class="kpi-trend up">↑ 12%</div>
+          </div>
+          <div class="kpi-value" id="kpi-saldo">R$ 487.320</div>
+          <div class="kpi-label">Saldo Atual</div>
+          <div class="kpi-sub">vs mês anterior: +R$ 52.400</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-header">
+            <div class="kpi-icon green">📥</div>
+            <div class="kpi-trend up">↑ 8%</div>
+          </div>
+          <div class="kpi-value" id="kpi-entrada">R$ 1.842.600</div>
+          <div class="kpi-label">Total Entradas (ano)</div>
+          <div class="kpi-sub">Média mensal: R$ 153.550</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-header">
+            <div class="kpi-icon red">📤</div>
+            <div class="kpi-trend down">↑ 5%</div>
+          </div>
+          <div class="kpi-value" id="kpi-saida">R$ 1.355.280</div>
+          <div class="kpi-label">Total Saídas (ano)</div>
+          <div class="kpi-sub">Média mensal: R$ 112.940</div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-header">
+            <div class="kpi-icon yellow">📊</div>
+            <div class="kpi-trend up">↑ 18%</div>
+          </div>
+          <div class="kpi-value" id="kpi-resultado">R$ 487.320</div>
+          <div class="kpi-label">Resultado Líquido</div>
+          <div class="kpi-sub">Margem: 26,4%</div>
+        </div>
+      </div>
+
+      <!-- Chart row 1: Barras + Linha saldo -->
+      <div class="chart-row chart-row-71">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Entradas vs Saídas Mensais</div>
+              <div class="chart-subtitle">Comparativo por mês — R$ mil</div>
+            </div>
+            <div class="chart-actions">
+              <button class="chart-btn active" onclick="switchBarView('mes',this)">Mensal</button>
+              <button class="chart-btn" onclick="switchBarView('tri',this)">Trimestral</button>
+            </div>
+          </div>
+          <div class="chart-area"><canvas id="barChart" height="260"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Saldo Acumulado</div>
+              <div class="chart-subtitle">Evolução do caixa no período</div>
+            </div>
+          </div>
+          <div class="chart-area"><canvas id="saldoChart" height="260"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Chart row 2: Pizza categorias + Linha Resultado -->
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Saídas por Categoria</div>
+              <div class="chart-subtitle">Distribuição percentual de despesas</div>
+            </div>
+          </div>
+          <!-- Donut com responsive:false e dimensões fixas no canvas -->
+          <div style="display:flex;align-items:center;gap:2rem;padding:0.5rem 0">
+            <canvas id="pieChart" width="220" height="220" style="flex-shrink:0"></canvas>
+            <div id="pieLegend" style="flex:1;display:flex;flex-direction:column;gap:0.7rem"></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Resultado Mensal</div>
+              <div class="chart-subtitle">Entradas menos saídas — R$ mil</div>
+            </div>
+          </div>
+          <div class="chart-area"><canvas id="resultadoChart" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Chart row 3: Barras empilhadas por categoria -->
+      <div class="chart-row chart-row-full">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Despesas por Categoria — Evolução Mensal</div>
+              <div class="chart-subtitle">Composição das saídas ao longo do período</div>
+            </div>
+          </div>
+          <div class="chart-area"><canvas id="stackedChart" height="200"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Tabela -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>📋 Últimos Lançamentos</h3>
+          <div style="display:flex;gap:0.5rem">
+            <select class="filter-select" style="font-size:0.78rem;padding:0.3rem 0.75rem" onchange="filterTable(this.value)">
+              <option value="">Todos</option>
+              <option value="entrada">Entradas</option>
+              <option value="saida">Saídas</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th>Saldo</th>
+              </tr>
+            </thead>
+            <tbody id="lancamentos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /dash-content -->
+  </main>
+</div>
+
+<script>
+// ====== CHART DEFAULTS ======
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = 'Inter, sans-serif';
+Chart.defaults.font.size = 12;
+
+const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const entradas = [142,158,135,178,195,162,148,182,175,168,190,209];
+const saidas   = [112,118,105,128,135,118,109,142,128,122,138,145];
+const resultado = entradas.map((e,i) => e - saidas[i]);
+
+let saldoAcum = [];
+let acc = 180;
+entradas.forEach((e,i) => { acc += resultado[i]; saldoAcum.push(acc); });
+
+const chartColors = {
+  cyan: '#00d4ff', green: '#10b981', red: '#ef4444',
+  yellow: '#f59e0b', purple: '#8b5cf6', orange: '#f97316',
+  blue: '#3b82f6', pink: '#ec4899'
+};
+
+const tooltipPlugin = {
+  backgroundColor: 'rgba(13,21,38,0.95)',
+  borderColor: 'rgba(0,212,255,0.2)',
+  borderWidth: 1,
+  padding: 12,
+  titleColor: '#e2e8f0',
+  bodyColor: '#94a3b8',
+  cornerRadius: 8,
+  callbacks: {
+    label: ctx => ` ${ctx.dataset.label}: R$ ${ctx.parsed.y.toFixed(0)}k`
+  }
+};
+
+// ====== BAR CHART ======
+const barCtx = document.getElementById('barChart').getContext('2d');
+const barChart = new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: meses,
+    datasets: [
+      { label: 'Entradas', data: entradas, backgroundColor: 'rgba(0,212,255,0.7)', borderRadius: 4, borderSkipped: false },
+      { label: 'Saídas',   data: saidas,   backgroundColor: 'rgba(239,68,68,0.6)', borderRadius: 4, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#94a3b8', usePointStyle: true, pointStyleWidth: 10 } }, tooltip: tooltipPlugin },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b' } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', callback: v => 'R$'+v+'k' } }
+    }
+  }
+});
+
+// ====== SALDO CHART ======
+const saldoCtx = document.getElementById('saldoChart').getContext('2d');
+const gradSaldo = saldoCtx.createLinearGradient(0,0,0,300);
+gradSaldo.addColorStop(0,'rgba(0,212,255,0.25)');
+gradSaldo.addColorStop(1,'rgba(0,212,255,0.0)');
+new Chart(saldoCtx, {
+  type: 'line',
+  data: {
+    labels: meses,
+    datasets: [{ label: 'Saldo Acumulado', data: saldoAcum, borderColor: chartColors.cyan, backgroundColor: gradSaldo, fill: true, tension: 0.45, pointBackgroundColor: chartColors.cyan, pointRadius: 4, pointHoverRadius: 7 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { ...tooltipPlugin, callbacks: { label: ctx => ` Saldo: R$ ${ctx.parsed.y.toFixed(0)}k` } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b' } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', callback: v => 'R$'+v+'k' } }
+    }
+  }
+});
+
+// ====== PIE CHART (responsive:false com canvas fixo 220x220) ======
+const categorias = ['Fornecedores','Folha','Operacional','Marketing','Impostos','Outros'];
+const catValores = [38, 25, 15, 8, 10, 4];
+const catColors = [chartColors.blue, chartColors.cyan, chartColors.purple, chartColors.yellow, chartColors.red, chartColors.orange];
+
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+new Chart(pieCtx, {
+  type: 'doughnut',
+  data: {
+    labels: categorias,
+    datasets: [{ data: catValores, backgroundColor: catColors.map(c => c + 'cc'), borderColor: '#0d1526', borderWidth: 3, hoverOffset: 8 }]
+  },
+  options: {
+    responsive: false,
+    cutout: '62%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor:'rgba(13,21,38,0.95)', bodyColor:'#e2e8f0', cornerRadius:8, callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed}%` }}
+    }
+  }
+});
+
+// Legend manual
+const pieLegend = document.getElementById('pieLegend');
+categorias.forEach((cat, i) => {
+  const valor = Math.round(catValores[i]/100 * 135528);
+  pieLegend.innerHTML += `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <div style="width:10px;height:10px;border-radius:50%;background:${catColors[i]};flex-shrink:0"></div>
+        <span style="font-size:0.78rem;color:#94a3b8">${cat}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <span style="font-size:0.78rem;color:#e2e8f0;font-weight:600">R$ ${(valor/1000).toFixed(0)}k</span>
+        <span style="font-size:0.72rem;color:#64748b">${catValores[i]}%</span>
+      </div>
+    </div>`;
+});
+
+// ====== RESULTADO CHART ======
+const resCtx = document.getElementById('resultadoChart').getContext('2d');
+const gradRes = resCtx.createLinearGradient(0,0,0,250);
+gradRes.addColorStop(0,'rgba(16,185,129,0.3)');
+gradRes.addColorStop(1,'rgba(16,185,129,0.0)');
+new Chart(resCtx, {
+  type: 'line',
+  data: {
+    labels: meses,
+    datasets: [{ label: 'Resultado', data: resultado, borderColor: chartColors.green, backgroundColor: gradRes, fill: true, tension: 0.45, pointBackgroundColor: resultado.map(v => v >= 0 ? chartColors.green : chartColors.red), pointRadius: 5, pointHoverRadius: 8 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ display:false }, tooltip:{ ...tooltipPlugin, callbacks:{ label: ctx => ` Resultado: R$ ${ctx.parsed.y.toFixed(0)}k` } } },
+    scales: {
+      x: { grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748b' } },
+      y: { grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748b', callback:v=>'R$'+v+'k' } }
+    }
+  }
+});
+
+// ====== STACKED CHART ======
+const stackCtx = document.getElementById('stackedChart').getContext('2d');
+new Chart(stackCtx, {
+  type: 'bar',
+  data: {
+    labels: meses,
+    datasets: [
+      { label:'Fornecedores', data:[42,45,40,50,52,45,41,55,49,47,53,58], backgroundColor:'rgba(59,130,246,0.8)',  borderRadius:2 },
+      { label:'Folha',        data:[28,28,28,28,28,28,28,30,30,30,30,30], backgroundColor:'rgba(0,212,255,0.7)',   borderRadius:2 },
+      { label:'Operacional',  data:[18,19,16,21,22,19,17,23,20,19,21,24], backgroundColor:'rgba(139,92,246,0.7)', borderRadius:2 },
+      { label:'Marketing',    data:[9,9,9,10,12,10,9,11,10,10,11,12],     backgroundColor:'rgba(245,158,11,0.7)', borderRadius:2 },
+      { label:'Impostos',     data:[11,11,10,13,14,11,10,14,12,11,13,14], backgroundColor:'rgba(239,68,68,0.7)',  borderRadius:2 },
+      { label:'Outros',       data:[4,6,2,6,7,5,4,9,7,5,10,7],            backgroundColor:'rgba(249,115,22,0.7)', borderRadius:2 }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{ labels:{ color:'#94a3b8', usePointStyle:true, pointStyleWidth:10 } },
+      tooltip:{ backgroundColor:'rgba(13,21,38,0.95)', borderColor:'rgba(0,212,255,0.2)', borderWidth:1, titleColor:'#e2e8f0', bodyColor:'#94a3b8', cornerRadius:8 }
+    },
+    scales:{
+      x:{ stacked:true, grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748b' } },
+      y:{ stacked:true, grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748b', callback:v=>'R$'+v+'k' } }
+    }
+  }
+});
+
+// ====== TABELA ======
+const lancamentos = [
+  {data:'12/Dez',desc:'Recebimento Cliente Alfa',cat:'Venda',tipo:'entrada',valor:28500,saldo:487320},
+  {data:'11/Dez',desc:'Pagamento Fornecedor XYZ',cat:'Fornecedores',tipo:'saida',valor:-18200,saldo:458820},
+  {data:'10/Dez',desc:'Recebimento NF #4821',cat:'Venda',tipo:'entrada',valor:15800,saldo:477020},
+  {data:'09/Dez',desc:'Folha de Pagamento',cat:'Folha',tipo:'saida',valor:-32500,saldo:461220},
+  {data:'08/Dez',desc:'Recebimento Parcela Cliente Beta',cat:'Venda',tipo:'entrada',valor:9800,saldo:493720},
+  {data:'07/Dez',desc:'DARF / Impostos',cat:'Impostos',tipo:'saida',valor:-12400,saldo:483920},
+  {data:'06/Dez',desc:'Recebimento Adiantamento',cat:'Venda',tipo:'entrada',valor:22000,saldo:496320},
+  {data:'05/Dez',desc:'Aluguel Galpão',cat:'Operacional',tipo:'saida',valor:-8500,saldo:474320},
+  {data:'04/Dez',desc:'Recebimento NF #4820',cat:'Venda',tipo:'entrada',valor:18750,saldo:482820},
+  {data:'03/Dez',desc:'Energia Elétrica',cat:'Operacional',tipo:'saida',valor:-3200,saldo:464070},
+  {data:'02/Dez',desc:'Marketing Digital',cat:'Marketing',tipo:'saida',valor:-4500,saldo:467270},
+  {data:'01/Dez',desc:'Recebimento Cliente Gamma',cat:'Venda',tipo:'entrada',valor:35200,saldo:471770},
+];
+
+function renderTable(filter='') {
+  const tbody = document.getElementById('lancamentos-tbody');
+  tbody.innerHTML = lancamentos
+    .filter(l => !filter || l.tipo === filter)
+    .map(l => `
+      <tr>
+        <td>${l.data}</td>
+        <td>${l.desc}</td>
+        <td><span class="tag tag-cyan">${l.cat}</span></td>
+        <td><span class="tag ${l.tipo==='entrada'?'tag-green':'tag-red'}">${l.tipo==='entrada'?'↑ Entrada':'↓ Saída'}</span></td>
+        <td style="font-weight:700;color:${l.tipo==='entrada'?'#10b981':'#ef4444'};font-variant-numeric:tabular-nums">
+          ${l.tipo==='entrada'?'+':'-'} R$ ${Math.abs(l.valor).toLocaleString('pt-BR')}
+        </td>
+        <td style="color:#e2e8f0;font-weight:600">R$ ${l.saldo.toLocaleString('pt-BR')}</td>
+      </tr>`).join('');
+}
+
+function filterTable(v) { renderTable(v); }
+renderTable();
+
+function switchBarView(view, btn) {
+  document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (view === 'tri') {
+    barChart.data.labels = ['T1','T2','T3','T4'];
+    barChart.data.datasets[0].data = [435,535,505,567];
+    barChart.data.datasets[1].data = [335,381,379,260];
+  } else {
+    barChart.data.labels = meses;
+    barChart.data.datasets[0].data = entradas;
+    barChart.data.datasets[1].data = saidas;
+  }
+  barChart.update();
+}
+</script>
+</body>
+</html>

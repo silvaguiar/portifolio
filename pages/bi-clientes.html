@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análise de Clientes — LP Intelligence BI</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html" class="active"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>👥 Análise de Clientes (CRM)</h2>
+        <p>Distribuidora Alpha Ltda — Dados simulados</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select"><option>Últimos 12 meses</option><option>Últimos 6 meses</option></select>
+        <select class="filter-select"><option>Todos os segmentos</option><option>Ouro</option><option>Prata</option><option>Bronze</option></select>
+        <div class="status-badge"><div class="status-dot"></div> Atualizado hoje</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="kpi-grid kpi-grid-5">
+        <div class="kpi-card cyan"><div class="kpi-header"><div class="kpi-icon cyan">👥</div><div class="kpi-trend up">↑ 18%</div></div><div class="kpi-value">1.248</div><div class="kpi-label">Total de Clientes</div><div class="kpi-sub">Ativos no período</div></div>
+        <div class="kpi-card green"><div class="kpi-header"><div class="kpi-icon green">🌱</div><div class="kpi-trend up">↑ 24%</div></div><div class="kpi-value">87</div><div class="kpi-label">Novos Clientes/Mês</div><div class="kpi-sub">Média últimos 3 meses</div></div>
+        <div class="kpi-card yellow"><div class="kpi-header"><div class="kpi-icon yellow">💰</div><div class="kpi-trend up">↑ 9%</div></div><div class="kpi-value">R$ 2.278</div><div class="kpi-label">LTV Médio</div><div class="kpi-sub">Lifetime Value por cliente</div></div>
+        <div class="kpi-card red"><div class="kpi-header"><div class="kpi-icon red">📉</div><div class="kpi-trend up">↓ 2pp</div></div><div class="kpi-value">8,4%</div><div class="kpi-label">Churn Rate</div><div class="kpi-sub">vs 10,2% no período ant.</div></div>
+        <div class="kpi-card purple"><div class="kpi-header"><div class="kpi-icon purple">🔄</div><div class="kpi-trend up">↑ 8%</div></div><div class="kpi-value">68,3%</div><div class="kpi-label">Taxa de Recompra</div><div class="kpi-sub">Clientes recorrentes</div></div>
+      </div>
+
+      <!-- Aquisição + Segmentação -->
+      <div class="chart-row chart-row-71">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Aquisição de Clientes — Mensal</div><div class="chart-subtitle">Novos clientes vs perdidos</div></div></div>
+          <div class="chart-area"><canvas id="acquisitionChart" height="260"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Segmentação por Valor (RFM)</div><div class="chart-subtitle">% de clientes por segmento</div></div></div>
+          <div class="chart-area"><canvas id="rfmChart" height="260"></canvas></div>
+        </div>
+      </div>
+
+      <!-- LTV por segmento + Recorrência -->
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">LTV por Segmento</div><div class="chart-subtitle">Valor médio vitalício por tipo</div></div></div>
+          <div class="chart-area"><canvas id="ltvChart" height="240"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Frequência de Compra</div><div class="chart-subtitle">Qtd. pedidos por cliente/ano</div></div></div>
+          <div class="chart-area"><canvas id="freqChart" height="240"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Churn + NPS -->
+      <div class="chart-row chart-row-2">
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Evolução do Churn</div><div class="chart-subtitle">Taxa de cancelamento mensal (%)</div></div></div>
+          <div class="chart-area"><canvas id="churnChart" height="220"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">NPS — Net Promoter Score</div><div class="chart-subtitle">Distribuição de avaliações dos clientes</div></div></div>
+          <div class="chart-area"><canvas id="npsChart" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Top clientes -->
+      <div class="table-card">
+        <div class="table-header"><h3>🏆 Top Clientes — Por Faturamento</h3></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Rank</th><th>Cliente</th><th>Segmento</th><th>Pedidos</th><th>Ticket Médio</th><th>Total Comprado</th><th>Último Pedido</th><th>Status</th></tr></thead>
+            <tbody id="clientes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+Chart.defaults.color='#64748b';Chart.defaults.font.family='Inter,sans-serif';
+const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const tt={backgroundColor:'rgba(13,21,38,0.95)',borderColor:'rgba(0,212,255,0.2)',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',cornerRadius:8};
+
+// Aquisição
+const novos=[62,74,68,81,95,88,79,92,87,94,102,99];
+const perdidos=[18,22,15,24,28,21,18,26,22,19,24,22];
+const acCtx=document.getElementById('acquisitionChart').getContext('2d');
+const gAc=acCtx.createLinearGradient(0,0,0,280);gAc.addColorStop(0,'rgba(16,185,129,0.2)');gAc.addColorStop(1,'rgba(16,185,129,0)');
+new Chart(acCtx,{type:'bar',data:{labels:meses,datasets:[{label:'Novos',data:novos,backgroundColor:'rgba(16,185,129,0.7)',borderRadius:4,borderSkipped:false},{label:'Perdidos',data:perdidos,backgroundColor:'rgba(239,68,68,0.6)',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',usePointStyle:true}},tooltip:{...tt,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y} clientes`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// RFM
+const rfmCtx=document.getElementById('rfmChart').getContext('2d');
+new Chart(rfmCtx,{type:'doughnut',data:{labels:['Campeões (19%)','Clientes Fiéis (24%)','Potencial (18%)','Em Risco (14%)','Hibernando (12%)','Perdidos (8%)','Novos (5%)'],datasets:[{data:[19,24,18,14,12,8,5],backgroundColor:['rgba(0,212,255,0.9)','rgba(16,185,129,0.85)','rgba(139,92,246,0.8)','rgba(245,158,11,0.8)','rgba(249,115,22,0.8)','rgba(239,68,68,0.8)','rgba(59,130,246,0.8)'],borderColor:'#0d1526',borderWidth:3,hoverOffset:8}]},options:{responsive:true,cutout:'55%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',usePointStyle:true,pointStyleWidth:10,padding:10,font:{size:10.5}}},tooltip:{...tt,callbacks:{label:c=>` ${c.label.split('(')[0]}: ${c.parsed}%`}}}}});
+
+// LTV
+const segs=['Campeões','Fiéis','Potencial','Em Risco','Hibernando'];
+const ltvs=[8450,4280,2180,1240,680];
+const ltvCtx=document.getElementById('ltvChart').getContext('2d');
+new Chart(ltvCtx,{type:'bar',data:{labels:segs,datasets:[{label:'LTV Médio',data:ltvs,backgroundColor:['rgba(0,212,255,0.8)','rgba(16,185,129,0.8)','rgba(139,92,246,0.8)','rgba(245,158,11,0.8)','rgba(249,115,22,0.7)'],borderRadius:6,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` LTV: R$ ${c.parsed.x.toLocaleString('pt-BR')}`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v}},y:{grid:{display:false},ticks:{color:'#94a3b8'}}}}});
+
+// Frequência
+const freqCtx=document.getElementById('freqChart').getContext('2d');
+const freqLabels=['1x','2x','3-5x','6-10x','11-20x','+20x'];
+const freqData=[248,312,385,198,87,18];
+new Chart(freqCtx,{type:'bar',data:{labels:freqLabels,datasets:[{label:'Clientes',data:freqData,backgroundColor:freqData.map((_,i)=>`rgba(0,212,255,${0.3+i*0.12})`),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y} clientes`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// Churn
+const churns=[12.1,11.4,10.8,10.2,9.8,9.5,9.1,8.8,8.6,8.4,8.3,8.4];
+const churnCtx=document.getElementById('churnChart').getContext('2d');
+const gC=churnCtx.createLinearGradient(0,0,0,220);gC.addColorStop(0,'rgba(239,68,68,0.2)');gC.addColorStop(1,'rgba(239,68,68,0)');
+new Chart(churnCtx,{type:'line',data:{labels:meses,datasets:[{label:'Churn %',data:churns,borderColor:'#ef4444',backgroundColor:gC,fill:true,tension:0.5,pointBackgroundColor:'#ef4444',pointRadius:4,pointHoverRadius:7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` Churn: ${c.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>v+'%'}}}}});
+
+// NPS
+const npsCtx=document.getElementById('npsChart').getContext('2d');
+new Chart(npsCtx,{type:'bar',data:{labels:['0','1','2','3','4','5','6','7','8','9','10'],datasets:[{label:'Respostas',data:[12,8,15,22,31,48,65,98,142,187,221],backgroundColor:(ctx)=>{const v=ctx.index;return v<=6?'rgba(239,68,68,0.7)':v<=8?'rgba(245,158,11,0.7)':'rgba(16,185,129,0.75)'},borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.parsed.y} respostas (${c.label<=6?'Detrator':c.label<=8?'Neutro':'Promotor'})`}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+
+// Tabela
+const clientes=[
+  {rank:1,nome:'Tech Solutions SA',seg:'Ouro',ped:48,ticket:'R$ 4.200',total:'R$ 201.600',ult:'10/Dez',st:'ativo'},
+  {rank:2,nome:'Grupo ABC Comércio',seg:'Ouro',ped:36,ticket:'R$ 3.850',total:'R$ 138.600',ult:'11/Dez',st:'ativo'},
+  {rank:3,nome:'Distribui Mais Ltda',seg:'Ouro',ped:42,ticket:'R$ 2.900',total:'R$ 121.800',ult:'08/Dez',st:'ativo'},
+  {rank:4,nome:'Escritórios Modernos',seg:'Prata',ped:28,ticket:'R$ 3.200',total:'R$ 89.600',ult:'09/Dez',st:'ativo'},
+  {rank:5,nome:'Casa & Decoração Ltda',seg:'Prata',ped:31,ticket:'R$ 2.450',total:'R$ 75.950',ult:'11/Dez',st:'ativo'},
+  {rank:6,nome:'MegaStore Centro',seg:'Prata',ped:22,ticket:'R$ 2.800',total:'R$ 61.600',ult:'07/Dez',st:'ativo'},
+  {rank:7,nome:'Office Prime',seg:'Prata',ped:19,ticket:'R$ 2.100',total:'R$ 39.900',ult:'06/Dez',st:'risco'},
+  {rank:8,nome:'Construção & Cia',seg:'Bronze',ped:12,ticket:'R$ 1.850',total:'R$ 22.200',ult:'01/Nov',st:'risco'},
+];
+const segTag={Ouro:'tag-yellow',Prata:'tag-cyan',Bronze:'tag-orange'};
+const stTag={ativo:'tag-green',risco:'tag-red'};
+document.getElementById('clientes-tbody').innerHTML=clientes.map(c=>`
+  <tr>
+    <td><span style="font-weight:800;color:#00d4ff">#${c.rank}</span></td>
+    <td style="font-weight:600">${c.nome}</td>
+    <td><span class="tag ${segTag[c.seg]}">${c.seg==='Ouro'?'⭐ Ouro':c.seg==='Prata'?'🥈 Prata':'🥉 Bronze'}</span></td>
+    <td>${c.ped}</td>
+    <td>${c.ticket}</td>
+    <td style="font-weight:700;color:#e2e8f0">${c.total}</td>
+    <td style="color:#64748b">${c.ult}</td>
+    <td><span class="tag ${stTag[c.st]}">${c.st==='ativo'?'✓ Ativo':'⚠️ Risco'}</span></td>
+  </tr>`).join('');
+</script>
+</body>
+</html>

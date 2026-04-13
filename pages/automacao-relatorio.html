@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automação — Envio de Relatórios | LP Intelligence</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .t-line{display:flex;align-items:flex-start;gap:0.5rem;animation:lineIn 0.3s ease backwards}
+    @keyframes lineIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+    .t-prompt{color:#00d4ff;flex-shrink:0}.t-text{color:#94a3b8}.t-success{color:#10b981}.t-warning{color:#f59e0b}.t-error{color:#ef4444}.t-info{color:#8b5cf6}.t-data{color:#e2e8f0}
+    .cursor{display:inline-block;width:8px;height:14px;background:#00d4ff;animation:blink 1s step-end infinite;vertical-align:middle;margin-left:2px}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .terminal-card{background:#020812;border:1px solid rgba(0,212,255,0.2);border-radius:12px;overflow:hidden}
+    .terminal-header{background:#0d1526;padding:0.75rem 1rem;display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid rgba(0,212,255,0.1)}
+    .terminal-dots{display:flex;gap:0.4rem}
+    .terminal-dot{width:10px;height:10px;border-radius:50%}
+    .terminal-title{font-size:0.75rem;color:#64748b;margin-left:0.5rem;font-family:monospace}
+    .terminal-body{padding:1.25rem;min-height:240px;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.8;overflow-y:auto;max-height:300px}
+    .btn-run{background:linear-gradient(135deg,#00d4ff,#1a4aff);color:#050810;font-weight:700;font-size:0.9rem;padding:0.75rem 2rem;border-radius:10px;border:none;cursor:pointer;transition:all 0.3s ease;display:inline-flex;align-items:center;gap:0.5rem}
+    .btn-run:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,0.35)}
+    .btn-run:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .schedule-item{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;transition:all 0.3s}
+    .schedule-item.sending{border-color:rgba(0,212,255,0.4);background:rgba(0,212,255,0.05)}
+    .schedule-item.sent{border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.05)}
+    .sched-icon{font-size:1.3rem;flex-shrink:0}
+    .sched-name{font-size:0.875rem;font-weight:600;color:#e2e8f0}
+    .sched-detail{font-size:0.75rem;color:#64748b;margin-top:0.15rem}
+    .sched-time{font-size:0.75rem;font-weight:600;color:#64748b;white-space:nowrap}
+    .preview-card{background:#0d1526;border:1px solid rgba(0,212,255,0.15);border-radius:12px;overflow:hidden;display:none}
+    .preview-card.show{display:block;animation:fadeIn 0.5s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .email-header{background:#080f1e;padding:1.25rem 1.5rem;border-bottom:1px solid rgba(0,212,255,0.1)}
+    .email-field{display:flex;gap:0.75rem;margin-bottom:0.4rem;font-size:0.82rem}
+    .email-key{color:#64748b;min-width:60px}
+    .email-val{color:#94a3b8}
+    .email-body{padding:1.5rem}
+    .whatsapp-preview{background:#075e54;border-radius:12px;padding:1rem 1.25rem;margin-top:1rem;font-size:0.82rem;line-height:1.6;color:#e2e8f0;font-family:sans-serif;max-width:380px}
+    .wa-bubble{background:#128c7e;border-radius:0 12px 12px 12px;padding:0.75rem 1rem;font-size:0.82rem;line-height:1.6;color:#e9e9e9;position:relative;margin-top:0.5rem}
+    .wa-time{font-size:0.7rem;color:rgba(255,255,255,0.5);text-align:right;margin-top:0.5rem}
+    .wa-header{font-size:0.7rem;color:rgba(255,255,255,0.5);font-weight:700;margin-bottom:0.25rem}
+    .auto-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+    @media(max-width:900px){.auto-layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-logo"><span class="lp">LP</span><span class="intel">Intelligence</span></a>
+
+    
+    
+    <div class="sidebar-section">Dashboards BI</div>
+    <ul class="sidebar-nav">
+      <li><a href="bi-fluxo-caixa.html"><span class="icon">💰</span> Fluxo de Caixa</a></li>
+      <li><a href="bi-vendas.html"><span class="icon">📈</span> Vendas</a></li>
+      <li><a href="bi-dre.html"><span class="icon">📉</span> DRE</a></li>
+      <li><a href="bi-estoque.html"><span class="icon">📦</span> Estoque</a></li>
+      <li><a href="bi-clientes.html"><span class="icon">👥</span> Clientes</a></li>
+      <li><a href="bi-rh.html"><span class="icon">🧑‍💼</span> RH</a></li>
+      <li><a href="bi-producao.html"><span class="icon">👗</span> Produção</a></li>
+    </ul>
+
+    <div class="sidebar-section">Automações</div>
+    <ul class="sidebar-nav">
+      <li><a href="automacao-extrato.html"><span class="icon">🤖</span> Extrato Bancário</a></li>
+      <li><a href="automacao-nfe.html"><span class="icon">🧾</span> Emissão NF-e</a></li>
+      <li><a href="automacao-relatorio.html" class="active"><span class="icon">📧</span> Envio Relatórios</a></li>
+      <li><a href="automacao-mdfe.html"><span class="icon">🚛</span> Sistema MDF-e</a></li>
+    </ul>
+
+    
+    <div class="sidebar-footer"><a href="../index.html"><span>←</span> Voltar ao Portfólio</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>📧 Automação — Envio de Relatórios</h2>
+        <p>E-mail e WhatsApp automáticos com dados do dia</p>
+      </div>
+      <div class="topbar-right">
+        <div class="status-badge"><div class="status-dot"></div> Agendamentos ativos: 6</div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem">
+        <div style="font-size:1.5rem">📧</div>
+        <div style="flex:1">
+          <div style="font-weight:700;color:#e2e8f0;margin-bottom:0.25rem">Relatórios Gerenciais Automáticos</div>
+          <div style="font-size:0.85rem;color:#64748b">O sistema gera e envia relatórios personalizados por e-mail e WhatsApp automaticamente no horário configurado — sem nenhuma ação manual.</div>
+        </div>
+        <button class="btn-run" id="runBtn" onclick="runReport()" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">📧 Disparar Agora</button>
+      </div>
+
+      <div class="auto-layout">
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Agendamentos Configurados</div>
+          <div id="schedList">
+            <div class="schedule-item" id="sc1"><div class="sched-icon">📊</div><div style="flex:1"><div class="sched-name">Resumo Diário — Vendas</div><div class="sched-detail">Para: Diretoria (3 pessoas) · E-mail + WhatsApp</div></div><div><div class="sched-time" id="sct1">07:00 · Seg-Sex</div><div id="scst1" style="font-size:0.72rem;color:#64748b;text-align:right;margin-top:0.2rem">⏳ Agendado</div></div></div>
+            <div class="schedule-item" id="sc2"><div class="sched-icon">💰</div><div style="flex:1"><div class="sched-name">Fluxo de Caixa do Dia</div><div class="sched-detail">Para: Financeiro (2 pessoas) · E-mail</div></div><div><div class="sched-time" id="sct2">08:30 · Diário</div><div id="scst2" style="font-size:0.72rem;color:#64748b;text-align:right;margin-top:0.2rem">⏳ Agendado</div></div></div>
+            <div class="schedule-item" id="sc3"><div class="sched-icon">📦</div><div style="flex:1"><div class="sched-name">Alerta de Estoque Crítico</div><div class="sched-detail">Para: Compras e Operações · WhatsApp</div></div><div><div class="sched-time" id="sct3">09:00 · Diário</div><div id="scst3" style="font-size:0.72rem;color:#64748b;text-align:right;margin-top:0.2rem">⏳ Agendado</div></div></div>
+            <div class="schedule-item" id="sc4"><div class="sched-icon">📈</div><div style="flex:1"><div class="sched-name">Relatório Semanal de Vendas</div><div class="sched-detail">Para: Equipe Comercial (5 pessoas) · E-mail</div></div><div><div class="sched-time" id="sct4">08:00 · Seg</div><div id="scst4" style="font-size:0.72rem;color:#64748b;text-align:right;margin-top:0.2rem">⏳ Agendado</div></div></div>
+            <div class="schedule-item" id="sc5"><div class="sched-icon">📉</div><div style="flex:1"><div class="sched-name">DRE Mensal Consolidado</div><div class="sched-detail">Para: Sócios e Contabilidade · E-mail + PDF</div></div><div><div class="sched-time" id="sct5">1º dia útil</div><div id="scst5" style="font-size:0.72rem;color:#64748b;text-align:right;margin-top:0.2rem">⏳ Agendado</div></div></div>
+            <div class="schedule-item" id="sc6"><div class="sched-icon">👥</div><div style="flex:1"><div class="sched-name">Ranking de Vendedores</div><div class="sched-detail">Para: Gerência Comercial · WhatsApp</div></div><div><div class="sched-time" id="sct6">17:00 · Sex</div><div id="scst6" style="font-size:0.72rem;color:#64748b;text-align:right;margin-top:0.2rem">⏳ Agendado</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem">Log de Execução</div>
+          <div class="terminal-card">
+            <div class="terminal-header">
+              <div class="terminal-dots"><div class="terminal-dot" style="background:#ef4444"></div><div class="terminal-dot" style="background:#f59e0b"></div><div class="terminal-dot" style="background:#10b981"></div></div>
+              <span class="terminal-title">report-scheduler v1.8.2 — dispatcher.py</span>
+            </div>
+            <div class="terminal-body" id="repTerm">
+              <div class="t-line"><span class="t-prompt">$</span><span class="t-text">Aguardando disparo...<span class="cursor"></span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview do relatório enviado -->
+      <div class="preview-card" id="previewCard">
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid rgba(0,212,255,0.1);display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:0.85rem;font-weight:700;color:#e2e8f0">📩 Preview — Relatórios Enviados</div>
+          <span class="tag tag-green" style="font-size:0.72rem">✓ 6 relatórios disparados</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+          <div style="padding:1.5rem;border-right:1px solid rgba(0,212,255,0.1)">
+            <div style="font-size:0.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1rem">📧 E-mail — Resumo Diário de Vendas</div>
+            <div class="email-header">
+              <div class="email-field"><span class="email-key">De:</span><span class="email-val">relatorios@lpintelligence.com.br</span></div>
+              <div class="email-field"><span class="email-key">Para:</span><span class="email-val">diretoria@empresa.com.br (+2)</span></div>
+              <div class="email-field"><span class="email-key">Assunto:</span><span class="email-val" style="color:#e2e8f0;font-weight:600">📊 Resumo de Vendas — 12/12/2025</span></div>
+            </div>
+            <div class="email-body">
+              <div style="font-size:0.85rem;color:#e2e8f0;font-weight:700;margin-bottom:1rem;border-bottom:1px solid rgba(0,212,255,0.1);padding-bottom:0.75rem">Bom dia, Dr. Marcos! 👋</div>
+              <div style="font-size:0.82rem;color:#94a3b8;line-height:1.8">Segue o resumo de vendas de <strong style="color:#e2e8f0">ontem, 11/12/2025</strong>:</div>
+              <div style="margin:1rem 0;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+                <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:0.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:800;color:#10b981">R$ 68.200</div><div style="font-size:0.72rem;color:#64748b">Faturamento do dia</div></div>
+                <div style="background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:0.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:800;color:#00d4ff">12 pedidos</div><div style="font-size:0.72rem;color:#64748b">Pedidos faturados</div></div>
+                <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:0.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:800;color:#f59e0b">R$ 5.683</div><div style="font-size:0.72rem;color:#64748b">Ticket médio</div></div>
+                <div style="background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);border-radius:8px;padding:0.75rem;text-align:center"><div style="font-size:1.1rem;font-weight:800;color:#8b5cf6">+12% mês</div><div style="font-size:0.72rem;color:#64748b">vs mesmo período</div></div>
+              </div>
+              <div style="font-size:0.8rem;color:#64748b;margin-top:1rem">📎 Anexo: relatorio_vendas_11122025.xlsx<br>🔗 <span style="color:#00d4ff;text-decoration:underline">Ver dashboard completo →</span></div>
+            </div>
+          </div>
+          <div style="padding:1.5rem">
+            <div style="font-size:0.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1rem">💬 WhatsApp — Alerta Estoque + Ranking</div>
+            <div style="background:#111;border-radius:12px;padding:1rem">
+              <div style="font-size:0.7rem;color:#25d366;font-weight:700;margin-bottom:0.75rem">WhatsApp Business · LP Intelligence</div>
+              <div class="wa-bubble">
+                <div class="wa-header">📦 ALERTA DE ESTOQUE — 12/12/2025</div>
+                🚨 <strong>3 itens em ruptura:</strong><br>
+                • Notebook Dell Inspiron (0 un.)<br>
+                • Smartphone Samsung A54 (0 un.)<br>
+                • Monitor 24" Full HD (0 un.)<br><br>
+                ⚠️ <strong>5 itens em estoque crítico</strong><br><br>
+                Acesse o sistema para comprar 👆<br>
+                <div class="wa-time">12/12/2025 09:02 ✓✓</div>
+              </div>
+              <div class="wa-bubble" style="margin-top:0.75rem">
+                <div class="wa-header">🏆 RANKING VENDEDORES — Semana 50</div>
+                1️⃣ Carlos Silva — R$ 48.200 ↑<br>
+                2️⃣ Ana Souza — R$ 38.500 →<br>
+                3️⃣ Roberto Lima — R$ 31.200 ↑<br>
+                4️⃣ Fernanda Costa — R$ 24.800 ↓<br>
+                5️⃣ Marcos Alves — R$ 18.400 →<br><br>
+                🎯 Meta da semana: R$ 180.000<br>
+                ✅ Realizado: R$ 161.100 (89,5%)
+                <div class="wa-time">12/12/2025 17:01 ✓✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+const logs=[
+  [400,'info','$ Iniciando report-scheduler v1.8.2'],
+  [700,'text','$ Data/hora: 12/12/2025 07:00:01'],
+  [1000,'warning','⟳ Processando agendamento #1: Resumo Diário de Vendas...'],
+  [1400,'text','$ Coletando dados de vendas do dia 11/12/2025...'],
+  [1800,'text','$ Conexão com ERP: OK | 12 pedidos | R$ 68.200'],
+  [2200,'text','$ Gerando PDF e Excel...'],
+  [2600,'success','✓ #1 Enviado → diretoria@empresa.com.br (+2) + WhatsApp'],
+  [3000,'warning','⟳ Processando agendamento #2: Fluxo de Caixa...'],
+  [3400,'text','$ Saldo atual: R$ 487.320 | Entradas: R$ 28.450 | Saídas: R$ 18.200'],
+  [3800,'success','✓ #2 Enviado → financeiro@empresa.com.br (+1)'],
+  [4200,'warning','⟳ Processando agendamento #3: Alerta Estoque Crítico...'],
+  [4600,'text','$ Verificando itens com estoque ≤ mínimo...'],
+  [5000,'warning','⚠ 3 rupturas detectadas | 5 itens críticos'],
+  [5400,'success','✓ #3 WhatsApp enviado → Compras + Operações'],
+  [5800,'warning','⟳ Processando agendamento #4: Relatório Semanal...'],
+  [6200,'text','$ Período: 05/12 a 11/12/2025 | Total: R$ 161.100'],
+  [6600,'success','✓ #4 Enviado → equipe.comercial@empresa.com.br (+4)'],
+  [7000,'warning','⟳ Processando agendamento #5: DRE Mensal...'],
+  [7400,'text','$ Consolidando DRE novembro 2025...'],
+  [7800,'success','✓ #5 PDF enviado → socios@empresa.com.br + contabilidade'],
+  [8200,'warning','⟳ Processando agendamento #6: Ranking Vendedores...'],
+  [8600,'text','$ Calculando performance da semana 50...'],
+  [9000,'success','✓ #6 WhatsApp enviado → gerencia.comercial'],
+  [9400,'data','━━━━━ RELATÓRIO DE DISPARO ━━━━━'],
+  [9600,'data','$ Agendamentos executados: 6/6'],
+  [9800,'data','$ Destinatários notificados: 18 pessoas'],
+  [10000,'data','$ E-mails enviados: 4 | WhatsApps: 3'],
+  [10200,'data','$ Tempo de execução: 00:28s'],
+  [10500,'success','✅ TODOS OS RELATÓRIOS ENVIADOS COM SUCESSO!'],
+];
+
+const schedStart=[1000,3000,4200,5800,7000,8200];
+const schedDone=[2600,3800,5400,6600,7800,9000];
+const cm={'text':'t-text','success':'t-success','warning':'t-warning','error':'t-error','info':'t-info','data':'t-data'};
+
+function runReport(){
+  const btn=document.getElementById('runBtn');
+  btn.disabled=true;btn.innerHTML='⟳ Disparando...';
+  document.getElementById('previewCard').classList.remove('show');
+  const term=document.getElementById('repTerm');term.innerHTML='';
+  for(let i=1;i<=6;i++){
+    document.getElementById('sc'+i).className='schedule-item';
+    document.getElementById('scst'+i).textContent='⏳ Agendado';
+    document.getElementById('scst'+i).style.color='#64748b';
+  }
+
+  logs.forEach(([d,t,m])=>setTimeout(()=>{
+    const l=document.createElement('div');l.className='t-line';l.style.animationDelay='0ms';
+    l.innerHTML=`<span class="t-prompt">›</span><span class="${cm[t]}">${m}</span>`;
+    term.appendChild(l);term.scrollTop=term.scrollHeight;
+  },d));
+
+  schedStart.forEach((t,i)=>setTimeout(()=>{
+    const s=document.getElementById('sc'+(i+1));const ss=document.getElementById('scst'+(i+1));
+    s.className='schedule-item sending';ss.textContent='⟳ Enviando...';ss.style.color='#00d4ff';
+  },t));
+
+  schedDone.forEach((t,i)=>setTimeout(()=>{
+    const s=document.getElementById('sc'+(i+1));const ss=document.getElementById('scst'+(i+1));
+    s.className='schedule-item sent';ss.textContent='✓ Enviado!';ss.style.color='#10b981';
+  },t));
+
+  setTimeout(()=>{
+    btn.disabled=false;btn.innerHTML='📧 Disparar Novamente';
+    document.getElementById('previewCard').classList.add('show');
+    document.getElementById('previewCard').scrollIntoView({behavior:'smooth',block:'start'});
+  },11200);
+}
+</script>
+</body>
+</html>
